@@ -1,0 +1,880 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перепись 1939 г. — модель чувствительности полового баланса</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        color: #222;
+        margin: 0;
+        padding: 24px;
+        line-height: 1.5;
+    }
+
+    main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 30px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+    }
+
+    h1 {
+        font-size: 25px;
+        margin-top: 0;
+    }
+
+    h2 {
+        font-size: 19px;
+        margin-top: 28px;
+    }
+
+    .description {
+        color: #555;
+        font-size: 14px;
+    }
+
+    .control {
+        margin: 24px 0;
+    }
+
+    .control-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-weight: bold;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        margin: 15px 0 3px;
+        accent-color: #527fa8;
+    }
+
+    input[type="number"] {
+        width: 135px;
+        padding: 7px;
+        font-size: 17px;
+        text-align: right;
+        border: 1px solid #bbb;
+        border-radius: 5px;
+    }
+
+    .scale {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #666;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin: 4px 4px 4px 0;
+        border: 1px solid #aab5bf;
+        background: #f7f9fc;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    button:hover {
+        background: #e0eaf4;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 15px 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: right;
+    }
+
+    th:first-child, td:first-child {
+        text-align: left;
+    }
+
+    th {
+        background: #edf1f5;
+    }
+
+    tr.total {
+        background: #e4ebf2;
+        font-weight: bold;
+    }
+
+    .male {
+        color: #315f91;
+    }
+
+    .female {
+        color: #a05272;
+    }
+
+    .bar {
+        display: flex;
+        height: 34px;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+
+    .bar div {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-weight: bold;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: width 0.15s;
+    }
+
+    #maleBar {
+        background: #527faf;
+    }
+
+    #femaleBar {
+        background: #bf839c;
+    }
+
+    .results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+        margin: 24px 0;
+    }
+
+    .metric {
+        background: #f5f7fa;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 16px;
+    }
+
+    .metric-label {
+        color: #555;
+        font-size: 13px;
+    }
+
+    .metric-value {
+        font-size: 26px;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+
+    #warning {
+        background: #fff4dc;
+        border: 1px solid #dfb66a;
+        padding: 12px;
+        border-radius: 5px;
+        margin: 15px 0;
+    }
+
+    .sources {
+        border-top: 1px solid #ddd;
+        margin-top: 30px;
+        padding-top: 15px;
+        font-size: 13px;
+        color: #555;
+    }
+
+    a {
+        color: #315f91;
+    }
+
+    @media (max-width: 650px) {
+        body {
+            padding: 6px;
+        }
+
+        main {
+            padding: 14px;
+        }
+
+        th, td {
+            font-size: 12px;
+            padding: 6px 3px;
+        }
+
+        h1 {
+            font-size: 21px;
+        }
+    }
+
+    @media print {
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        main {
+            border: none;
+            padding: 0;
+        }
+
+        button, input[type="range"], .scale {
+            display: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Перепись населения СССР 1939 г.<br>
+Модель чувствительности полового баланса</h1>
+
+<p class="description">
+    Централизованная фиктивная приписка исключается полностью
+    в соответствии с реконструкцией Д.Д. Богоявленского.
+    Величина и половой состав необоснованных добавлений
+    с контрольных бланков задаются пользователем.
+</p>
+
+<h2>1. Параметры модели</h2>
+
+<div class="control">
+
+    <div class="control-header">
+        <label for="amountInput">
+            Необоснованные добавления с контрольных бланков,
+            человек
+        </label>
+
+        <input type="number"
+               id="amountInput"
+               min="0"
+               max="1522442"
+               step="1"
+               value="1000000">
+    </div>
+
+    <input type="range"
+           id="amountSlider"
+           min="0"
+           max="1522442"
+           step="1"
+           value="1000000">
+
+    <div class="scale">
+        <span>0</span>
+        <span>750 000</span>
+        <span>1 522 442</span>
+    </div>
+
+    <div>
+        <button onclick="setAmount(0)">0</button>
+        <button onclick="setAmount(500000)">500 тыс.</button>
+        <button onclick="setAmount(1000000)">1 млн</button>
+        <button onclick="setAmount(1140123)">
+            Узкий итог АДХ
+        </button>
+        <button onclick="setAmount(1455601)">
+            Промежуточный итог
+        </button>
+        <button onclick="setAmount(1522442)">
+            Расширенный итог
+        </button>
+    </div>
+
+</div>
+
+<div class="control">
+
+    <div class="control-header">
+        <label for="maleInput">
+            Доля мужчин среди необоснованных добавлений, %
+        </label>
+
+        <input type="number"
+               id="maleInput"
+               min="0"
+               max="100"
+               step="0.01"
+               value="63">
+    </div>
+
+    <input type="range"
+           id="maleSlider"
+           min="0"
+           max="100"
+           step="0.01"
+           value="63">
+
+    <div class="scale">
+        <span>0%</span>
+        <span>50%</span>
+        <span>100%</span>
+    </div>
+
+    <div>
+        <button onclick="setMaleShare(50)">
+            Равное распределение
+        </button>
+
+        <button onclick="setMaleShare(
+            OFFICIAL_M / OFFICIAL_TOTAL * 100)">
+            Пропорционально населению
+        </button>
+
+        <button onclick="setMaleShare(
+            718708 / 1140123 * 100)">
+            Контрольные бланки — узкий итог
+        </button>
+
+        <button onclick="setMaleShare(
+            911331 / 1455601 * 100)">
+            Промежуточный итог
+        </button>
+
+        <button onclick="setMaleShare(
+            954320 / 1522442 * 100)">
+            Расширенный итог
+        </button>
+    </div>
+
+</div>
+
+<div class="bar">
+    <div id="maleBar"></div>
+    <div id="femaleBar"></div>
+</div>
+
+<div id="warning" hidden></div>
+
+<h2>2. Результаты расчёта</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Составляющая</th>
+            <th class="male">Мужчины</th>
+            <th class="female">Женщины</th>
+            <th>Оба пола</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>Официальный итог переписи</td>
+            <td>81 694 889</td>
+            <td>88 862 204</td>
+            <td>170 557 093</td>
+        </tr>
+
+        <tr>
+            <td>Централизованная фиктивная приписка</td>
+            <td>−838 487</td>
+            <td>−903 003</td>
+            <td>−1 741 490</td>
+        </tr>
+
+        <tr>
+            <td>После исключения централизованной приписки</td>
+            <td>80 856 402</td>
+            <td>87 959 201</td>
+            <td>168 815 603</td>
+        </tr>
+
+        <tr>
+            <td>Необоснованные добавления с контрольных бланков</td>
+            <td id="excludedM"></td>
+            <td id="excludedW"></td>
+            <td id="excludedTotal"></td>
+        </tr>
+
+        <tr>
+            <td>Всего исключено</td>
+            <td id="totalExcludedM"></td>
+            <td id="totalExcludedW"></td>
+            <td id="totalExcluded"></td>
+        </tr>
+
+        <tr class="total">
+            <td>Скорректированная численность населения</td>
+            <td class="male" id="resultM"></td>
+            <td class="female" id="resultW"></td>
+            <td id="resultTotal"></td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="results">
+
+    <div class="metric">
+        <div class="metric-label">
+            Скорректированная численность
+        </div>
+        <div class="metric-value" id="metricPopulation"></div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            Общее уменьшение официального итога
+        </div>
+        <div class="metric-value" id="metricReduction"></div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            Превышение числа женщин над мужчинами
+        </div>
+        <div class="metric-value" id="metricDifference"></div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            Мужчин на 1000 женщин
+        </div>
+        <div class="metric-value" id="metricRatio"></div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            Доля мужчин в скорректированном населении
+        </div>
+        <div class="metric-value" id="metricMaleShare"></div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">
+            Доля мужчин среди всех исключённых
+        </div>
+        <div class="metric-value" id="metricExcludedShare"></div>
+    </div>
+
+</div>
+
+<h2>3. Архивные ориентиры</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Вариант</th>
+            <th>Мужчины</th>
+            <th>Женщины</th>
+            <th>Оба пола</th>
+            <th>Мужчин, %</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>Узкий (II + V + VI)</td>
+            <td>718 708</td>
+            <td>421 415</td>
+            <td>1 140 123</td>
+            <td>63,04</td>
+        </tr>
+
+        <tr>
+            <td>Промежуточный (II + V + VI + VIII)</td>
+            <td>911 331</td>
+            <td>544 270</td>
+            <td>1 455 601</td>
+            <td>62,61</td>
+        </tr>
+
+        <tr>
+            <td>Расширенный (II + V + VI + VII + VIII)</td>
+            <td>954 320</td>
+            <td>568 122</td>
+            <td>1 522 442</td>
+            <td>62,68</td>
+        </tr>
+    </tbody>
+</table>
+
+<button onclick="resetModel()">Сбросить параметры</button>
+<button onclick="copyResults()">Копировать результаты</button>
+<button onclick="window.print()">Печать / сохранение в PDF</button>
+
+<span id="copyStatus"></span>
+
+<div class="sources">
+
+    <strong>Источники:</strong>
+
+    <p>
+        1. Богоявленский Д.Д. О приписках в переписи
+        1939 г. // Демоскоп Weekly. 2013. № 571–572.
+        <a href="https://www.demoscope.ru/weekly/2013/0571/arxiv01.php"
+           target="_blank" rel="noopener">Текст статьи</a>.
+    </p>
+
+    <p>
+        2. РГАЭ. Ф. 1562. Оп. 336. Д. 95. Л. 38–41.
+        Сводные отчёты с результатами проверки
+        контрольных бланков переписи населения 1939 г.
+        <a href="https://istmat.org/files/uploads/44968/rgae_1562.336.95_l.32-41.pdf"
+           target="_blank" rel="noopener">Архивный документ</a>.
+    </p>
+
+    <p>
+        3. Андреев Е.М., Дарский Л.Е., Харькова Т.Л.
+        Население Советского Союза. 1922–1991.
+        М.: Наука, 1993. С. 31–34.
+    </p>
+
+    <strong>Методологические ограничения:</strong>
+
+    <p>
+        Сумма мужской и женской составляющих централизованной
+        приписки Богоявленского равна 1 741 490 человек.
+        Указанный им общий итог в 1 741 580 человек
+        отличается от этой суммы на 90 человек.
+        В расчётах используется сумма половых составляющих.
+    </p>
+
+    <p>
+        Архивная половая структура добавлений с контрольных
+        бланков не обязательно совпадает с половой структурой
+        их необоснованной части. Последняя задаётся
+        пользователем как моделирующая гипотеза.
+    </p>
+
+    <p>
+        Возможный повторный счёт в первоначальном массиве,
+        действительный недоучёт населения и прочие уточнения
+        отдельно не учитываются. Поэтому результат представляет
+        собой условную скорректированную численность,
+        а не окончательную оценку действительного населения СССР.
+    </p>
+
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+// Исходные константы.
+
+const OFFICIAL_M = 81694889;
+const OFFICIAL_W = 88862204;
+const OFFICIAL_TOTAL = OFFICIAL_M + OFFICIAL_W;
+
+const FICTITIOUS_M = 838487;
+const FICTITIOUS_W = 903003;
+const FICTITIOUS_TOTAL = FICTITIOUS_M + FICTITIOUS_W;
+
+const BASE_M = OFFICIAL_M - FICTITIOUS_M;
+const BASE_W = OFFICIAL_W - FICTITIOUS_W;
+
+const MAX_CONTROL_M = 954320;
+const MAX_CONTROL_W = 568122;
+const MAX_CONTROL_TOTAL = MAX_CONTROL_M + MAX_CONTROL_W;
+
+const $ = id => document.getElementById(id);
+
+const amountInput = $("amountInput");
+const amountSlider = $("amountSlider");
+
+const maleInput = $("maleInput");
+const maleSlider = $("maleSlider");
+
+// Форматирование чисел.
+
+function formatNumber(value) {
+    return Math.round(value).toLocaleString("ru-RU");
+}
+
+function formatDecimal(value, digits = 2) {
+    return value.toLocaleString("ru-RU", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+}
+
+function formatMinus(value) {
+    return value === 0 ? "0" : "−" + formatNumber(value);
+}
+
+function put(id, value) {
+    $(id).textContent = value;
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+// Установка параметров.
+
+function setAmount(value) {
+    value = clamp(
+        Math.round(Number(value) || 0),
+        0,
+        MAX_CONTROL_TOTAL
+    );
+
+    amountInput.value = value;
+    amountSlider.value = value;
+
+    calculate();
+}
+
+function setMaleShare(value) {
+    value = clamp(Number(value) || 0, 0, 100);
+    value = Math.round(value * 100) / 100;
+
+    maleInput.value = value;
+    maleSlider.value = value;
+
+    calculate();
+}
+
+// Основной расчёт.
+
+function getResults() {
+
+    const amount = clamp(
+        Math.round(Number(amountInput.value) || 0),
+        0,
+        MAX_CONTROL_TOTAL
+    );
+
+    const maleShare = clamp(
+        Number(maleInput.value) || 0,
+        0,
+        100
+    );
+
+    const excludedM = Math.round(amount * maleShare / 100);
+
+    // Женская составляющая определяется по разности,
+    // чтобы избежать ошибки округления общей суммы.
+    const excludedW = amount - excludedM;
+
+    const totalExcludedM = FICTITIOUS_M + excludedM;
+    const totalExcludedW = FICTITIOUS_W + excludedW;
+
+    const totalExcluded =
+        totalExcludedM + totalExcludedW;
+
+    const resultM = OFFICIAL_M - totalExcludedM;
+    const resultW = OFFICIAL_W - totalExcludedW;
+
+    const resultTotal = resultM + resultW;
+
+    const difference = resultW - resultM;
+    const ratio = 1000 * resultM / resultW;
+
+    const resultMaleShare =
+        100 * resultM / resultTotal;
+
+    const excludedMaleShare =
+        100 * totalExcludedM / totalExcluded;
+
+    return {
+        amount,
+        maleShare,
+        excludedM,
+        excludedW,
+        totalExcludedM,
+        totalExcludedW,
+        totalExcluded,
+        resultM,
+        resultW,
+        resultTotal,
+        difference,
+        ratio,
+        resultMaleShare,
+        excludedMaleShare
+    };
+}
+
+function calculate() {
+
+    const r = getResults();
+
+    put("excludedM", formatMinus(r.excludedM));
+    put("excludedW", formatMinus(r.excludedW));
+    put("excludedTotal", formatMinus(r.amount));
+
+    put("totalExcludedM", formatMinus(r.totalExcludedM));
+    put("totalExcludedW", formatMinus(r.totalExcludedW));
+    put("totalExcluded", formatMinus(r.totalExcluded));
+
+    put("resultM", formatNumber(r.resultM));
+    put("resultW", formatNumber(r.resultW));
+    put("resultTotal", formatNumber(r.resultTotal));
+
+    put("metricPopulation", formatNumber(r.resultTotal));
+    put("metricReduction", formatNumber(r.totalExcluded));
+    put("metricDifference", formatNumber(r.difference));
+    put("metricRatio", formatDecimal(r.ratio));
+    put("metricMaleShare",
+        formatDecimal(r.resultMaleShare) + "%");
+    put("metricExcludedShare",
+        formatDecimal(r.excludedMaleShare) + "%");
+
+    // Графическое представление полового состава.
+
+    $("maleBar").style.width = r.maleShare + "%";
+
+    $("femaleBar").style.width =
+        (100 - r.maleShare) + "%";
+
+    put("maleBar", "М: " +
+        formatDecimal(r.maleShare, 1) + "%");
+
+    put("femaleBar", "Ж: " +
+        formatDecimal(100 - r.maleShare, 1) + "%");
+
+    // Проверка допустимости относительно
+    // расширенного архивного массива.
+
+    const warnings = [];
+
+    if (r.excludedM > MAX_CONTROL_M) {
+        warnings.push(
+            "Число исключаемых мужчин превышает " +
+            "расширенный архивный итог на " +
+            formatNumber(r.excludedM - MAX_CONTROL_M) +
+            " человек."
+        );
+    }
+
+    if (r.excludedW > MAX_CONTROL_W) {
+        warnings.push(
+            "Число исключаемых женщин превышает " +
+            "расширенный архивный итог на " +
+            formatNumber(r.excludedW - MAX_CONTROL_W) +
+            " человек."
+        );
+    }
+
+    $("warning").hidden = warnings.length === 0;
+
+    put("warning", warnings.join(" "));
+
+    put("copyStatus", "");
+}
+
+// Сброс параметров.
+
+function resetModel() {
+    setAmount(1000000);
+    setMaleShare(63);
+}
+
+// Копирование результата в формате TSV,
+// пригодном для вставки в Excel.
+
+async function copyResults() {
+
+    const r = getResults();
+
+    const rows = [
+        ["Составляющая", "Мужчины", "Женщины", "Оба пола"],
+
+        ["Официальный итог",
+            OFFICIAL_M, OFFICIAL_W, OFFICIAL_TOTAL],
+
+        ["Централизованная приписка",
+            -FICTITIOUS_M, -FICTITIOUS_W, -FICTITIOUS_TOTAL],
+
+        ["Необоснованные добавления с контрольных бланков",
+            -r.excludedM, -r.excludedW, -r.amount],
+
+        ["Всего исключено",
+            -r.totalExcludedM, -r.totalExcludedW,
+            -r.totalExcluded],
+
+        ["Скорректированный итог",
+            r.resultM, r.resultW, r.resultTotal],
+
+        [],
+
+        ["Доля мужчин среди добавлений с контрольных бланков",
+            r.maleShare + "%"],
+
+        ["Превышение числа женщин над мужчинами",
+            r.difference],
+
+        ["Мужчин на 1000 женщин",
+            r.ratio.toFixed(2)]
+    ];
+
+    const text = rows
+        .map(row => row.join("\t"))
+        .join("\n");
+
+    try {
+        await navigator.clipboard.writeText(text);
+        put("copyStatus", "Скопировано.");
+    } catch (error) {
+
+        // Резервный способ для локальных HTML-файлов
+        // и старых браузеров.
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = text;
+
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        const success = document.execCommand("copy");
+
+        textarea.remove();
+
+        if (success) {
+            put("copyStatus", "Скопировано.");
+        } else {
+            put("copyStatus", "Не удалось скопировать.");
+        }
+    }
+}
+
+// Обработчики пользовательского ввода.
+
+amountSlider.addEventListener("input", function () {
+    setAmount(this.value);
+});
+
+amountInput.addEventListener("input", function () {
+    amountSlider.value = this.value;
+    calculate();
+});
+
+amountInput.addEventListener("change", function () {
+    setAmount(this.value);
+});
+
+maleSlider.addEventListener("input", function () {
+    setMaleShare(this.value);
+});
+
+maleInput.addEventListener("input", function () {
+    maleSlider.value = this.value;
+    calculate();
+});
+
+maleInput.addEventListener("change", function () {
+    setMaleShare(this.value);
+});
+
+// Первоначальный расчёт при открытии страницы.
+
+calculate();
+
+</script>
+
+</body>
+</html>
+
