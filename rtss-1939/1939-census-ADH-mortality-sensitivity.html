@@ -1,0 +1,1863 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Чувствительность двух вариантов АДХ к оценке
+нерегистрированных смертей жертв репрессий</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        color: #222;
+        line-height: 1.5;
+        margin: 0;
+        padding: 24px;
+    }
+
+    main {
+        max-width: 1080px;
+        margin: auto;
+        padding: 30px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+    }
+
+    h1 {
+        font-size: 25px;
+        line-height: 1.3;
+        margin-top: 0;
+    }
+
+    h2 {
+        font-size: 19px;
+        margin-top: 30px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    .description {
+        color: #555;
+        font-size: 14px;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: right;
+    }
+
+    th:first-child, td:first-child {
+        text-align: left;
+    }
+
+    th {
+        background: #edf1f5;
+    }
+
+    tr.total {
+        background: #e4ebf2;
+        font-weight: bold;
+    }
+
+    input[type="number"] {
+        width: 125px;
+        padding: 7px;
+        font-size: 16px;
+        text-align: right;
+        border: 1px solid #bbb;
+        border-radius: 5px;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        margin: 18px 0 4px;
+        accent-color: #527fa8;
+    }
+
+    .control {
+        margin: 24px 0;
+    }
+
+    .control-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-weight: bold;
+    }
+
+    .scale {
+        display: flex;
+        justify-content: space-between;
+        color: #666;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin: 4px 4px 4px 0;
+        border: 1px solid #aab5bf;
+        background: #f7f9fc;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    button:hover {
+        background: #e0eaf4;
+    }
+
+    .results {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin: 24px 0;
+    }
+
+    .metric {
+        border: 1px solid #ccd4dc;
+        border-radius: 7px;
+        background: #f6f8fa;
+        padding: 20px;
+    }
+
+    .metric-label {
+        font-size: 14px;
+        color: #555;
+    }
+
+    .metric-value {
+        font-size: 38px;
+        line-height: 1.2;
+        font-weight: bold;
+        margin: 12px 0;
+    }
+
+    .metric-small {
+        font-size: 13px;
+        color: #555;
+    }
+
+    .variant1 {
+        color: #315f91;
+    }
+
+    .variant2 {
+        color: #6686a5;
+    }
+
+    .negative {
+        color: #b52c2c !important;
+    }
+
+    .warning {
+        background: #fff4dc;
+        border: 1px solid #dfb66a;
+        padding: 12px;
+        border-radius: 5px;
+        margin: 16px 0;
+    }
+
+    .formula {
+        background: #f5f7fa;
+        border-left: 4px solid #8299af;
+        padding: 15px 20px;
+        margin: 16px 0;
+        font-family: Georgia, serif;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .chart-container {
+        margin: 20px 0;
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 12px;
+        font-size: 13px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .swatch {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+    }
+
+    .sources {
+        border-top: 1px solid #ddd;
+        margin-top: 30px;
+        padding-top: 15px;
+        color: #555;
+        font-size: 13px;
+    }
+
+    details {
+        margin: 18px 0;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 12px;
+    }
+
+    summary {
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .highlight {
+        background: #edf1f5;
+        font-weight: bold;
+    }
+
+    @media (max-width: 650px) {
+        body {
+            padding: 5px;
+        }
+
+        main {
+            padding: 14px;
+        }
+
+        h1 {
+            font-size: 21px;
+        }
+
+        th, td {
+            padding: 6px 4px;
+            font-size: 12px;
+        }
+
+        .results {
+            grid-template-columns: 1fr;
+        }
+
+        input[type="number"] {
+            width: 90px;
+            font-size: 14px;
+        }
+    }
+
+    @media print {
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        main {
+            border: none;
+            padding: 0;
+        }
+
+        button, input[type="range"], .scale {
+            display: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>
+    Чувствительность двух вариантов АДХ к оценке
+    нерегистрированных смертей жертв репрессий
+</h1>
+
+<p class="description">
+    Всесоюзные переписи населения 1937 и 1939 гг.
+    Межпереписной демографический баланс.
+</p>
+
+<p>
+    Калькулятор определяет величину необходимой поправки
+    на обычный недоучёт смертей в 1937–1938 гг. при различных
+    предположениях о численности умерших вследствие
+    репрессий, смерти которых не были отражены
+    в общегражданской регистрации.
+</p>
+
+<h2>1. Исходные данные</h2>
+
+<p class="description">
+    Все абсолютные величины выражены в тысячах человек.
+    Исходные данные — АДХ-СССР (1993), стр. 33, 48–49.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Показатель</th>
+            <th class="variant1">
+                Вариант меньшей численности
+            </th>
+            <th class="variant2">
+                Вариант большей численности
+            </th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>
+                Скорректированный итог переписи 1939 г.,
+                человек
+            </td>
+            <td>168 448 972</td>
+            <td>168 870 874</td>
+        </tr>
+
+        <tr>
+            <td>Число рождений в 1937–1938 гг., тыс.</td>
+            <td>13 065</td>
+            <td>13 065</td>
+        </tr>
+
+        <tr>
+            <td>Расчётное число смертей, тыс.</td>
+            <td>7 628</td>
+            <td>7 041</td>
+        </tr>
+
+        <tr>
+            <td>Зарегистрировано смертей, тыс.</td>
+            <td>5 756</td>
+            <td>5 756</td>
+        </tr>
+
+        <tr>
+            <td>
+                Смерти после поправки на территориальный
+                охват регистрации, тыс.
+            </td>
+            <td>5 796</td>
+            <td>5 796</td>
+        </tr>
+
+        <tr>
+            <td>
+                Смерти после принятой АДХ
+                10%-ной поправки, тыс.
+            </td>
+            <td>6 376</td>
+            <td>6 376</td>
+        </tr>
+
+        <tr class="total">
+            <td>Остаток неучтённых смертей, тыс.</td>
+            <td>1 252</td>
+            <td>665</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>2. Параметры модели</h2>
+
+<div class="control">
+
+    <div class="control-header">
+        <label for="repressionInput">
+            Нерегистрированные смерти жертв репрессий,
+            тыс. человек
+        </label>
+
+        <input type="number"
+               id="repressionInput"
+               min="0"
+               max="2000"
+               step="0.1"
+               value="850">
+    </div>
+
+    <input type="range"
+           id="repressionSlider"
+           min="0"
+           max="2000"
+           step="1"
+           value="850">
+
+    <div class="scale">
+        <span>0</span>
+        <span>500</span>
+        <span>1 000</span>
+        <span>1 500</span>
+        <span>2 000 тыс.</span>
+    </div>
+
+    <div>
+        <button onclick="setRepression(665)">
+            665 тыс. (АДХ, вариант II)
+        </button>
+
+        <button onclick="setRepression(800)">
+            800 тыс.
+        </button>
+
+        <button onclick="setRepression(850)">
+            850 тыс.
+        </button>
+
+        <button onclick="setRepression(1000)">
+            1 млн
+        </button>
+
+        <button onclick="setRepression(1252)">
+            1 252 тыс. (АДХ, вариант I)
+        </button>
+    </div>
+
+</div>
+
+<details>
+    <summary>Дополнительные параметры модели</summary>
+
+    <p class="description">
+        По умолчанию используются исходные величины АДХ.
+        Их можно изменять для проверки альтернативных
+        предположений.
+    </p>
+
+    <table>
+        <tbody>
+            <tr>
+                <td>
+                    Зарегистрированные смерти после поправки
+                    на территориальный охват, тыс.
+                </td>
+                <td>
+                    <input type="number"
+                           id="registeredDeaths"
+                           min="1"
+                           step="0.1"
+                           value="5796">
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    Расчётное число умерших,
+                    вариант I, тыс.
+                </td>
+                <td>
+                    <input type="number"
+                           id="deaths1"
+                           min="1"
+                           step="0.1"
+                           value="7628">
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    Расчётное число умерших,
+                    вариант II, тыс.
+                </td>
+                <td>
+                    <input type="number"
+                           id="deaths2"
+                           min="1"
+                           step="0.1"
+                           value="7041">
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    Сравнительная поправка
+                    на обычный недоучёт, %
+                </td>
+                <td>
+                    <input type="number"
+                           id="referenceRate"
+                           min="0"
+                           max="100"
+                           step="0.1"
+                           value="10">
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</details>
+
+<h2>3. Необходимая поправка на обычный недоучёт смертей</h2>
+
+<div class="results">
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Вариант I — меньшая численность населения
+        </div>
+
+        <div class="metric-value variant1" id="rate1">
+            —
+        </div>
+
+        <div class="metric-small">
+            Расчётное число умерших:
+            <strong id="deathLabel1"></strong> тыс.
+        </div>
+
+        <div class="metric-small">
+            Отклонение от сравнительной поправки:
+            <strong id="delta1"></strong> п. п.
+        </div>
+
+    </div>
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Вариант II — большая численность населения
+        </div>
+
+        <div class="metric-value variant2" id="rate2">
+            —
+        </div>
+
+        <div class="metric-small">
+            Расчётное число умерших:
+            <strong id="deathLabel2"></strong> тыс.
+        </div>
+
+        <div class="metric-small">
+            Отклонение от сравнительной поправки:
+            <strong id="delta2"></strong> п. п.
+        </div>
+
+    </div>
+
+</div>
+
+<div id="warning" class="warning" hidden></div>
+
+<h2>4. Графическое сопоставление</h2>
+
+<div class="chart-container">
+    <svg id="barChart"
+         viewBox="0 0 900 240"
+         role="img"
+         aria-label="Сравнение необходимых поправок">
+    </svg>
+</div>
+
+<div class="legend">
+    <div class="legend-item">
+        <span class="swatch" style="background:#527fa8"></span>
+        Вариант I
+    </div>
+
+    <div class="legend-item">
+        <span class="swatch" style="background:#9bb2c8"></span>
+        Вариант II
+    </div>
+
+    <div class="legend-item">
+        <span class="swatch" style="background:#b57c38"></span>
+        Сравнительная поправка (по умолчанию 10%)
+    </div>
+</div>
+
+<h2>5. Зависимость необходимой поправки от числа
+    нерегистрированных смертей жертв репрессий</h2>
+
+<div class="chart-container">
+    <svg id="lineChart"
+         viewBox="0 0 900 440"
+         role="img"
+         aria-label="График чувствительности двух вариантов">
+    </svg>
+</div>
+
+<p class="description">
+    Вертикальная пунктирная линия обозначает выбранное
+    число нерегистрированных смертей жертв репрессий.
+    Горизонтальная пунктирная линия соответствует
+    сравнительной поправке на обычный недоучёт.
+</p>
+
+<h2>6. Подробный демографический баланс</h2>
+
+<p class="description">
+    Абсолютные величины — в тысячах человек.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Составляющая</th>
+            <th class="variant1">Вариант I</th>
+            <th class="variant2">Вариант II</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        <tr>
+            <td>Расчётное число умерших</td>
+            <td id="tableDeaths1"></td>
+            <td id="tableDeaths2"></td>
+        </tr>
+
+        <tr>
+            <td>Зарегистрированные смерти
+                с поправкой на охват</td>
+            <td id="tableRegistered1"></td>
+            <td id="tableRegistered2"></td>
+        </tr>
+
+        <tr>
+            <td>Нерегистрированные смерти
+                жертв репрессий</td>
+            <td id="tableRepression1"></td>
+            <td id="tableRepression2"></td>
+        </tr>
+
+        <tr>
+            <td>Необходимый обычный недоучёт смертей</td>
+            <td id="tableMissing1"></td>
+            <td id="tableMissing2"></td>
+        </tr>
+
+        <tr class="total">
+            <td>
+                Необходимая процентная надбавка
+                к зарегистрированным смертям
+            </td>
+            <td id="tableRate1"></td>
+            <td id="tableRate2"></td>
+        </tr>
+
+        <tr>
+            <td>
+                Доля недоучтённых смертей
+                в расчётной обычной смертности
+            </td>
+            <td id="tableFraction1"></td>
+            <td id="tableFraction2"></td>
+        </tr>
+
+        <tr>
+            <td>
+                Остаток неучтённых смертей при
+                заданной сравнительной поправке
+            </td>
+            <td id="tableResidual1"></td>
+            <td id="tableResidual2"></td>
+        </tr>
+
+    </tbody>
+</table>
+
+<h2>7. Обратный расчёт</h2>
+
+<p>
+    Какое число нерегистрированных смертей жертв репрессий
+    необходимо предположить, чтобы обычный недоучёт смертей
+    соответствовал заданной сравнительной поправке?
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Показатель</th>
+            <th>Вариант I</th>
+            <th>Вариант II</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>
+                Сравнительная поправка
+                на обычный недоучёт
+            </td>
+            <td id="reverseRate1"></td>
+            <td id="reverseRate2"></td>
+        </tr>
+
+        <tr class="total">
+            <td>
+                Необходимое число нерегистрированных
+                смертей жертв репрессий, тыс.
+            </td>
+            <td id="reverseRepression1"></td>
+            <td id="reverseRepression2"></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>8. Таблица чувствительности</h2>
+
+<table id="sensitivityTable">
+    <thead>
+        <tr>
+            <th>
+                Нерегистрированные смерти
+                жертв репрессий, тыс.
+            </th>
+
+            <th>Поправка, вариант I</th>
+            <th>Поправка, вариант II</th>
+        </tr>
+    </thead>
+
+    <tbody id="sensitivityBody"></tbody>
+</table>
+
+<button onclick="resetModel()">
+    Восстановить исходные параметры АДХ
+</button>
+
+<button onclick="copyResults()">
+    Копировать результаты для Excel
+</button>
+
+<button onclick="copySensitivity()">
+    Копировать таблицу чувствительности
+</button>
+
+<button onclick="window.print()">
+    Печать / сохранение в PDF
+</button>
+
+<span id="copyStatus" class="description"></span>
+
+<h2>9. Методика расчёта</h2>
+
+<p>Обозначения:</p>
+
+<ul>
+    <li>
+        <b>D</b> — расчётное число всех умерших
+        в соответствующем варианте АДХ;
+    </li>
+
+    <li>
+        <b>C</b> — число зарегистрированных смертей
+        после поправки на территориальный охват регистрации;
+    </li>
+
+    <li>
+        <b>S</b> — число нерегистрированных смертей
+        жертв репрессий;
+    </li>
+
+    <li>
+        <b>U</b> — необходимый обычный недоучёт смертей;
+    </li>
+
+    <li>
+        <b>q</b> — процентная надбавка
+        к зарегистрированным смертям.
+    </li>
+</ul>
+
+<div class="formula">
+    D = C + U + S
+</div>
+
+<div class="formula">
+    U = D − C − S
+</div>
+
+<div class="formula">
+    q = 100 × (D − C − S) / C
+</div>
+
+<p>
+    Для двух исходных вариантов АДХ получаем:
+</p>
+
+<div class="formula">
+    q<sub>I</sub> = 100 × (7628 − 5796 − S) / 5796
+</div>
+
+<div class="formula">
+    q<sub>II</sub> = 100 × (7041 − 5796 − S) / 5796
+</div>
+
+<p>
+    При этом процентную надбавку к зарегистрированным
+    смертям следует отличать от доли недоучтённых смертей
+    в действительном числе обычных смертей:
+</p>
+
+<div class="formula">
+    p = 100 × U / (C + U)
+</div>
+
+<p>
+    Например, надбавка к зарегистрированным смертям
+    в размере 10% соответствует доле недоучтённых
+    смертей в действительном числе смертей,
+    равной 9,09%.
+</p>
+
+<p>
+    Разность необходимых процентных надбавок
+    в двух вариантах при одинаковых C и S постоянна:
+</p>
+
+<div class="formula">
+    q<sub>I</sub> − q<sub>II</sub>
+    = 100 × (7628 − 7041) / 5796
+    ≈ 10,13 процентного пункта
+</div>
+
+<p>
+    Обратный расчёт числа нерегистрированных смертей
+    жертв репрессий при заданной поправке q:
+</p>
+
+<div class="formula">
+    S = D − C × (1 + q / 100)
+</div>
+
+<div class="sources">
+
+    <h3>Источники</h3>
+
+    <p>
+        1. Андреев Е.М., Дарский Л.Е., Харькова Т.Л.
+        Население Советского Союза. 1922–1991.
+        М.: Наука, 1993.
+    </p>
+
+    <p>
+        Стр. 33, таблица 12 — два варианта коррекции
+        итогов переписи населения 1939 г.
+    </p>
+
+    <p>
+        Стр. 48–49 — расчёт численности умерших
+        в 1937–1938 гг., поправка на обычный недоучёт
+        смертей и оценка числа незарегистрированных
+        смертей репрессированных.
+    </p>
+
+    <p>
+        На стр. 49 авторы отмечают:
+    </p>
+
+    <blockquote>
+        «Однако из двух рассмотренных вариантов более
+        правдоподобным кажется тот, где число неучтенных
+        смертей среди репрессированных равно 1252 тыс.,
+        а не 665 тыс.»
+    </blockquote>
+
+    <p>
+        2. Тольц М.С. Итоги переписи населения СССР
+        1939 г.: две проблемы адекватности //
+        Демографическое обозрение. 2020.
+        Т. 7. № 1. Стр. 100–117.
+    </p>
+
+    <p>
+        <a href="https://doi.org/10.17323/demreview.v7i1.10822"
+           target="_blank" rel="noopener">
+            DOI: 10.17323/demreview.v7i1.10822
+        </a>.
+    </p>
+
+    <h3>Методологические ограничения</h3>
+
+    <p>
+        Число нерегистрированных смертей жертв репрессий
+        не тождественно общему числу смертей вследствие
+        репрессий. В расчёт должны включаться только те
+        смерти, которые не были отражены в используемых
+        данных общегражданской регистрации.
+    </p>
+
+    <p>
+        Модель предполагает, что разность между расчётным
+        числом умерших и зарегистрированной смертностью
+        полностью объясняется двумя составляющими:
+        обычным недоучётом смертей и отдельно
+        нерегистрированными смертями жертв репрессий.
+    </p>
+
+    <p>
+        Возможные ошибки переписей, включая первичный
+        двойной счёт, недоучёт населения, ошибки
+        половозрастной структуры, а также погрешности
+        реконструкции числа рождений и миграции,
+        отдельно не моделируются.
+    </p>
+
+    <p>
+        Числа умерших 7628 и 7041 тыс. относятся
+        к вариантам межпереписного демографического
+        баланса АДХ на начало календарных лет.
+        Они не получены простым вычитанием двух
+        скорректированных итогов переписи из таблицы 12,
+        относящихся к критическому моменту переписи.
+    </p>
+
+    <p>
+        Отрицательная расчётная поправка свидетельствует
+        о несовместимости заданных параметров с моделью
+        неотрицательного обычного недоучёта смертей.
+    </p>
+
+    <p>
+        Калькулятор представляет собой инструмент анализа
+        чувствительности, а не самостоятельную оценку
+        числа жертв репрессий или действительной
+        численности населения СССР.
+    </p>
+
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+// --------------------------------------------------
+// 1. Исходные параметры
+// --------------------------------------------------
+
+const DEFAULTS = {
+    repression: 850,
+    registered: 5796,
+    deaths1: 7628,
+    deaths2: 7041,
+    reference: 10
+};
+
+const $ = id => document.getElementById(id);
+
+const numberInput = $("repressionInput");
+const slider = $("repressionSlider");
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// --------------------------------------------------
+// 2. Вспомогательные функции
+// --------------------------------------------------
+
+function number(value, digits = 1) {
+    if (!Number.isFinite(value)) {
+        return "—";
+    }
+
+    return value.toLocaleString("ru-RU", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+}
+
+function percent(value) {
+    return number(value, 2) + "%";
+}
+
+function signed(value, digits = 2) {
+    if (!Number.isFinite(value)) {
+        return "—";
+    }
+
+    if (Math.abs(value) < 0.000001) {
+        return number(0, digits);
+    }
+
+    return (value > 0 ? "+" : "−") +
+        number(Math.abs(value), digits);
+}
+
+function put(id, value) {
+    $(id).textContent = value;
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function readNumber(id, fallback, min = 0) {
+    const value = $(id).valueAsNumber;
+
+    return Number.isFinite(value)
+        ? Math.max(min, value)
+        : fallback;
+}
+
+function svgElement(parent, tag, attrs = {}, text = null) {
+    const element = document.createElementNS(SVG_NS, tag);
+
+    Object.entries(attrs).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+    });
+
+    if (text !== null) {
+        element.textContent = text;
+    }
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+function svgText(parent, x, y, text, attrs = {}) {
+    return svgElement(parent, "text", {
+        x,
+        y,
+        fill: "#333",
+        "font-family": "Arial, sans-serif",
+        "font-size": 14,
+        ...attrs
+    }, text);
+}
+
+// --------------------------------------------------
+// 3. Основная расчётная модель
+// --------------------------------------------------
+
+function calculateVariant(deaths, registered,
+                          repression, reference) {
+
+    const ordinaryDeaths = deaths - repression;
+
+    const missing = deaths - registered - repression;
+
+    const rate = 100 * missing / registered;
+
+    const fraction = ordinaryDeaths > 0
+        ? 100 * missing / ordinaryDeaths
+        : NaN;
+
+    const referenceDeaths =
+        registered * (1 + reference / 100);
+
+    const requiredRepression = deaths - referenceDeaths;
+
+    const residual = requiredRepression - repression;
+
+    return {
+        deaths,
+        registered,
+        repression,
+        ordinaryDeaths,
+        missing,
+        rate,
+        fraction,
+        referenceDeaths,
+        requiredRepression,
+        residual,
+        delta: rate - reference
+    };
+}
+
+function getResults() {
+
+    const repression = readNumber(
+        "repressionInput", DEFAULTS.repression
+    );
+
+    const registered = readNumber(
+        "registeredDeaths", DEFAULTS.registered, 1
+    );
+
+    const deaths1 = readNumber(
+        "deaths1", DEFAULTS.deaths1, 1
+    );
+
+    const deaths2 = readNumber(
+        "deaths2", DEFAULTS.deaths2, 1
+    );
+
+    const reference = readNumber(
+        "referenceRate", DEFAULTS.reference
+    );
+
+    const v1 = calculateVariant(
+        deaths1, registered, repression, reference
+    );
+
+    const v2 = calculateVariant(
+        deaths2, registered, repression, reference
+    );
+
+    return {
+        repression,
+        registered,
+        deaths1,
+        deaths2,
+        reference,
+        v1,
+        v2
+    };
+}
+
+// --------------------------------------------------
+// 4. Обновление числовых результатов
+// --------------------------------------------------
+
+function showResults(r) {
+
+    for (const [i, v] of [[1, r.v1], [2, r.v2]]) {
+
+        put("rate" + i, percent(v.rate));
+
+        $("rate" + i).classList.toggle(
+            "negative", v.rate < 0
+        );
+
+        put("deathLabel" + i, number(v.deaths));
+
+        put("delta" + i, signed(v.delta));
+
+        put("tableDeaths" + i, number(v.deaths));
+
+        put("tableRegistered" + i, number(v.registered));
+
+        put("tableRepression" + i, number(v.repression));
+
+        put("tableMissing" + i, number(v.missing));
+
+        put("tableRate" + i, percent(v.rate));
+
+        $("tableRate" + i).classList.toggle(
+            "negative", v.rate < 0
+        );
+
+        put("tableFraction" + i,
+            v.missing >= 0
+                ? percent(v.fraction)
+                : "Неприменимо"
+        );
+
+        put("tableResidual" + i, signed(v.residual, 1));
+
+        put("reverseRate" + i, percent(r.reference));
+
+        put("reverseRepression" + i,
+            number(v.requiredRepression)
+        );
+    }
+
+    const warnings = [];
+
+    if (r.v1.rate < 0) {
+        warnings.push(
+            "Вариант I: необходимая поправка отрицательна. " +
+            "Заданные параметры несовместимы с условием " +
+            "неотрицательного обычного недоучёта."
+        );
+    }
+
+    if (r.v2.rate < 0) {
+        warnings.push(
+            "Вариант II: необходимая поправка отрицательна. " +
+            "Заданные параметры несовместимы с условием " +
+            "неотрицательного обычного недоучёта."
+        );
+    }
+
+    $("warning").hidden = warnings.length === 0;
+
+    put("warning", warnings.join(" "));
+
+    put("copyStatus", "");
+}
+
+// --------------------------------------------------
+// 5. Горизонтальная диаграмма
+// --------------------------------------------------
+
+function drawBarChart(r) {
+
+    const svg = $("barChart");
+    svg.replaceChildren();
+
+    const left = 55;
+    const right = 865;
+    const top = 25;
+    const bottom = 205;
+
+    const minRate = Math.min(0, r.v1.rate, r.v2.rate);
+
+    const maxRate = Math.max(
+        20, r.reference, r.v1.rate, r.v2.rate
+    );
+
+    const step = Math.max(
+        5,
+        Math.ceil((maxRate - minRate) / 50) * 5
+    );
+
+    const xMin = Math.floor(minRate / step) * step;
+
+    const xMax = Math.ceil(
+        (maxRate + 1) / step
+    ) * step;
+
+    const X = value =>
+        left + (value - xMin) /
+        (xMax - xMin) * (right - left);
+
+    for (let t = xMin; t <= xMax + 0.001; t += step) {
+
+        svgElement(svg, "line", {
+            x1: X(t),
+            x2: X(t),
+            y1: top,
+            y2: bottom,
+            stroke: t === 0 ? "#777" : "#e0e4e8",
+            "stroke-width": t === 0 ? 1.5 : 1
+        });
+
+        svgText(svg, X(t), 227, number(t, 0) + "%", {
+            "text-anchor": "middle",
+            "font-size": 12
+        });
+    }
+
+    const bars = [
+        {
+            title: "Вариант I — меньшая численность",
+            value: r.v1.rate,
+            y: 58,
+            color: "#527fa8"
+        },
+        {
+            title: "Вариант II — большая численность",
+            value: r.v2.rate,
+            y: 140,
+            color: "#9bb2c8"
+        }
+    ];
+
+    for (const b of bars) {
+
+        svgText(svg, left, b.y - 8, b.title, {
+            "font-size": 14,
+            "font-weight": "bold"
+        });
+
+        const x0 = X(0);
+        const xv = X(b.value);
+
+        svgElement(svg, "rect", {
+            x: Math.min(x0, xv),
+            y: b.y,
+            width: Math.abs(xv - x0),
+            height: 30,
+            rx: 4,
+            fill: b.value < 0 ? "#b95d5d" : b.color
+        });
+
+        const labelX = clamp(
+            xv + (b.value >= 0 ? 8 : -8),
+            left + 6,
+            right - 6
+        );
+
+        svgText(svg, labelX, b.y + 21, percent(b.value), {
+            "text-anchor": b.value >= 0 ? "start" : "end",
+            "font-weight": "bold",
+            "font-size": 14
+        });
+    }
+
+    svgElement(svg, "line", {
+        x1: X(r.reference),
+        x2: X(r.reference),
+        y1: 20,
+        y2: bottom,
+        stroke: "#b57c38",
+        "stroke-width": 2,
+        "stroke-dasharray": "6 5"
+    });
+
+    svgText(
+        svg,
+        X(r.reference),
+        15,
+        number(r.reference, 1) + "%",
+        {
+            "text-anchor": "middle",
+            fill: "#a66d2f",
+            "font-weight": "bold"
+        }
+    );
+}
+
+// --------------------------------------------------
+// 6. График чувствительности
+// --------------------------------------------------
+
+function drawLineChart(r) {
+
+    const svg = $("lineChart");
+    svg.replaceChildren();
+
+    const left = 75;
+    const right = 865;
+    const top = 30;
+    const bottom = 365;
+
+    const xMax = Math.max(
+        2000,
+        Math.ceil(r.repression / 500) * 500
+    );
+
+    function Q(deaths, repression) {
+        return 100 *
+            (deaths - r.registered - repression) /
+            r.registered;
+    }
+
+    const values = [
+        Q(r.deaths1, 0),
+        Q(r.deaths1, xMax),
+        Q(r.deaths2, 0),
+        Q(r.deaths2, xMax),
+        r.reference,
+        0
+    ];
+
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+
+    const yStep = Math.max(
+        5,
+        Math.ceil((high - low) / 50) * 5
+    );
+
+    const yMin = Math.floor(low / yStep) * yStep;
+    const yMax = Math.ceil(high / yStep) * yStep;
+
+    const X = value =>
+        left + value / xMax * (right - left);
+
+    const Y = value =>
+        bottom - (value - yMin) /
+        (yMax - yMin) * (bottom - top);
+
+    // Сетка и оси.
+
+    for (let t = yMin; t <= yMax + 0.001; t += yStep) {
+
+        svgElement(svg, "line", {
+            x1: left,
+            x2: right,
+            y1: Y(t),
+            y2: Y(t),
+            stroke: t === 0 ? "#888" : "#e0e4e8",
+            "stroke-width": t === 0 ? 1.5 : 1
+        });
+
+        svgText(svg, left - 10, Y(t) + 4,
+            number(t, 0) + "%", {
+                "text-anchor": "end",
+                "font-size": 12
+            }
+        );
+    }
+
+    const xStep = Math.max(
+        250,
+        Math.ceil(xMax / 2000) * 250
+    );
+
+    for (let t = 0; t <= xMax; t += xStep) {
+
+        svgElement(svg, "line", {
+            x1: X(t),
+            x2: X(t),
+            y1: top,
+            y2: bottom,
+            stroke: "#e0e4e8"
+        });
+
+        svgText(svg, X(t), bottom + 22, number(t, 0), {
+            "text-anchor": "middle",
+            "font-size": 12
+        });
+    }
+
+    svgText(svg, (left + right) / 2, 420,
+        "Нерегистрированные смерти жертв репрессий, тыс.", {
+            "text-anchor": "middle",
+            "font-size": 14
+        }
+    );
+
+    svgText(svg, 19, (top + bottom) / 2,
+        "Необходимая поправка, %", {
+            transform:
+                "rotate(-90 19 " + (top + bottom) / 2 + ")",
+            "text-anchor": "middle",
+            "font-size": 14
+        }
+    );
+
+    // Сравнительная поправка.
+
+    svgElement(svg, "line", {
+        x1: left,
+        x2: right,
+        y1: Y(r.reference),
+        y2: Y(r.reference),
+        stroke: "#b57c38",
+        "stroke-width": 2,
+        "stroke-dasharray": "7 5"
+    });
+
+    svgText(svg, right - 5, Y(r.reference) - 8,
+        "Сравнительная поправка: " +
+        number(r.reference, 1) + "%", {
+            "text-anchor": "end",
+            fill: "#a66d2f",
+            "font-size": 12
+        }
+    );
+
+    // Текущее положение ползунка.
+
+    svgElement(svg, "line", {
+        x1: X(r.repression),
+        x2: X(r.repression),
+        y1: top,
+        y2: bottom,
+        stroke: "#666",
+        "stroke-width": 1.5,
+        "stroke-dasharray": "4 4"
+    });
+
+    svgText(svg, X(r.repression), top - 10,
+        number(r.repression, 1) + " тыс.", {
+            "text-anchor": "middle",
+            "font-size": 12,
+            "font-weight": "bold"
+        }
+    );
+
+    // Линии двух вариантов.
+
+    const lines = [
+        {
+            deaths: r.deaths1,
+            rate: r.v1.rate,
+            color: "#527fa8",
+            title: "Вариант I"
+        },
+        {
+            deaths: r.deaths2,
+            rate: r.v2.rate,
+            color: "#9bb2c8",
+            title: "Вариант II"
+        }
+    ];
+
+    for (const line of lines) {
+
+        svgElement(svg, "line", {
+            x1: X(0),
+            y1: Y(Q(line.deaths, 0)),
+            x2: X(xMax),
+            y2: Y(Q(line.deaths, xMax)),
+            stroke: line.color,
+            "stroke-width": 3
+        });
+
+        svgText(svg, X(60),
+            Y(Q(line.deaths, 60)) - 9,
+            line.title, {
+                fill: line.color,
+                "font-weight": "bold",
+                "font-size": 14
+            }
+        );
+
+        svgElement(svg, "circle", {
+            cx: X(r.repression),
+            cy: Y(line.rate),
+            r: 6,
+            fill: line.color,
+            stroke: "white",
+            "stroke-width": 2
+        });
+
+        svgText(
+            svg,
+            clamp(X(r.repression) + 13, left + 8, right - 65),
+            Y(line.rate) - 10,
+            percent(line.rate),
+            {
+                fill: line.color,
+                "font-weight": "bold",
+                "font-size": 14
+            }
+        );
+    }
+
+    // Точки пересечения с заданной сравнительной поправкой.
+
+    for (const [v, color] of [
+        [r.v1, "#527fa8"],
+        [r.v2, "#9bb2c8"]
+    ]) {
+
+        const s = v.requiredRepression;
+
+        if (s >= 0 && s <= xMax) {
+
+            svgElement(svg, "circle", {
+                cx: X(s),
+                cy: Y(r.reference),
+                r: 5,
+                fill: "white",
+                stroke: color,
+                "stroke-width": 2.5
+            });
+
+            svgText(svg, X(s), Y(r.reference) + 19,
+                number(s, 1), {
+                    fill: color,
+                    "text-anchor": "middle",
+                    "font-weight": "bold",
+                    "font-size": 12
+                }
+            );
+        }
+    }
+}
+
+// --------------------------------------------------
+// 7. Таблица чувствительности
+// --------------------------------------------------
+
+function getSensitivityRows(r) {
+
+    const values = [
+        0, 500, 600, 665, 700, 750,
+        800, 850, 900, 950, 1000,
+        1100, 1200, 1252, 1300,
+        1400, 1500, 1750, 2000,
+        r.repression
+    ];
+
+    const unique = [...new Set(values)]
+        .sort((a, b) => a - b);
+
+    return unique.map(s => {
+
+        const v1 = calculateVariant(
+            r.deaths1, r.registered, s, r.reference
+        );
+
+        const v2 = calculateVariant(
+            r.deaths2, r.registered, s, r.reference
+        );
+
+        return {
+            repression: s,
+            rate1: v1.rate,
+            rate2: v2.rate
+        };
+    });
+}
+
+function drawSensitivityTable(r) {
+
+    const tbody = $("sensitivityBody");
+
+    tbody.replaceChildren();
+
+    for (const row of getSensitivityRows(r)) {
+
+        const tr = document.createElement("tr");
+
+        if (Math.abs(row.repression - r.repression) < 0.0001) {
+            tr.className = "highlight";
+        }
+
+        const values = [
+            number(row.repression, 1),
+            percent(row.rate1),
+            percent(row.rate2)
+        ];
+
+        values.forEach((value, index) => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            if (index === 1 && row.rate1 < 0) {
+                td.classList.add("negative");
+            }
+
+            if (index === 2 && row.rate2 < 0) {
+                td.classList.add("negative");
+            }
+
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    }
+}
+
+// --------------------------------------------------
+// 8. Обновление калькулятора
+// --------------------------------------------------
+
+function update() {
+
+    const r = getResults();
+
+    showResults(r);
+
+    drawBarChart(r);
+
+    drawLineChart(r);
+
+    drawSensitivityTable(r);
+}
+
+function setRepression(value) {
+
+    value = Math.max(0, Number(value) || 0);
+
+    numberInput.value = value;
+
+    if (value > Number(slider.max)) {
+        slider.max = Math.ceil(value / 500) * 500;
+    }
+
+    slider.value = value;
+
+    update();
+}
+
+function resetModel() {
+
+    $("registeredDeaths").value = DEFAULTS.registered;
+
+    $("deaths1").value = DEFAULTS.deaths1;
+
+    $("deaths2").value = DEFAULTS.deaths2;
+
+    $("referenceRate").value = DEFAULTS.reference;
+
+    slider.max = 2000;
+
+    setRepression(DEFAULTS.repression);
+}
+
+// --------------------------------------------------
+// 9. Копирование результатов в Excel
+// --------------------------------------------------
+
+function tsvNumber(value) {
+
+    return Number.isFinite(value)
+        ? value.toFixed(4).replace(".", ",")
+        : "";
+}
+
+async function copyText(text) {
+
+    try {
+        await navigator.clipboard.writeText(text);
+
+        put("copyStatus", "Скопировано.");
+
+    } catch (error) {
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = text;
+
+        textarea.style.position = "fixed";
+
+        textarea.style.left = "-9999px";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        let success = false;
+
+        try {
+            success = document.execCommand("copy");
+        } catch (e) {
+            success = false;
+        }
+
+        textarea.remove();
+
+        put("copyStatus",
+            success
+                ? "Скопировано."
+                : "Не удалось скопировать."
+        );
+    }
+}
+
+function copyResults() {
+
+    const r = getResults();
+
+    const rows = [
+        ["Показатель", "Вариант I", "Вариант II"],
+
+        ["Расчётное число умерших, тыс.",
+            r.v1.deaths, r.v2.deaths],
+
+        ["Зарегистрированные смерти, тыс.",
+            r.registered, r.registered],
+
+        ["Нерегистрированные смерти жертв репрессий, тыс.",
+            r.repression, r.repression],
+
+        ["Обычный недоучёт смертей, тыс.",
+            tsvNumber(r.v1.missing),
+            tsvNumber(r.v2.missing)],
+
+        ["Необходимая процентная надбавка, %",
+            tsvNumber(r.v1.rate),
+            tsvNumber(r.v2.rate)],
+
+        ["Доля недоучтённых обычных смертей, %",
+            r.v1.missing >= 0
+                ? tsvNumber(r.v1.fraction) : "",
+            r.v2.missing >= 0
+                ? tsvNumber(r.v2.fraction) : ""],
+
+        ["Сравнительная поправка, %",
+            r.reference, r.reference],
+
+        ["Отклонение от сравнительной поправки, п.п.",
+            tsvNumber(r.v1.delta),
+            tsvNumber(r.v2.delta)],
+
+        ["Остаток при сравнительной поправке, тыс.",
+            tsvNumber(r.v1.residual),
+            tsvNumber(r.v2.residual)],
+
+        ["Необходимые смерти жертв репрессий, тыс.",
+            tsvNumber(r.v1.requiredRepression),
+            tsvNumber(r.v2.requiredRepression)]
+    ];
+
+    copyText(
+        rows.map(row => row.join("\t")).join("\n")
+    );
+}
+
+function copySensitivity() {
+
+    const r = getResults();
+
+    const rows = [[
+        "Нерегистрированные смерти жертв репрессий, тыс.",
+        "Поправка, вариант I, %",
+        "Поправка, вариант II, %"
+    ]];
+
+    for (const row of getSensitivityRows(r)) {
+
+        rows.push([
+            tsvNumber(row.repression),
+            tsvNumber(row.rate1),
+            tsvNumber(row.rate2)
+        ]);
+    }
+
+    copyText(
+        rows.map(row => row.join("\t")).join("\n")
+    );
+}
+
+// --------------------------------------------------
+// 10. Обработчики пользовательского ввода
+// --------------------------------------------------
+
+slider.addEventListener("input", function () {
+
+    numberInput.value = this.value;
+
+    update();
+});
+
+numberInput.addEventListener("input", function () {
+
+    const value = this.valueAsNumber;
+
+    if (Number.isFinite(value) && value >= 0) {
+
+        if (value > Number(slider.max)) {
+            slider.max = Math.ceil(value / 500) * 500;
+        }
+
+        slider.value = value;
+
+        update();
+    }
+});
+
+numberInput.addEventListener("change", function () {
+
+    setRepression(this.value);
+});
+
+for (const id of [
+    "registeredDeaths",
+    "deaths1",
+    "deaths2",
+    "referenceRate"
+]) {
+
+    $(id).addEventListener("input", update);
+
+    $(id).addEventListener("change", update);
+}
+
+// Первоначальный расчёт.
+
+update();
+
+</script>
+
+</body>
+</html>
+
