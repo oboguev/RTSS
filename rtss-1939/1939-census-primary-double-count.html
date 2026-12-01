@@ -1,0 +1,2088 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Перепись 1939 г. — модель первичного двойного счёта</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        color: #252525;
+        line-height: 1.5;
+        margin: 0;
+        padding: 24px;
+    }
+
+    main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 30px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+    }
+
+    h1 {
+        font-size: 26px;
+        line-height: 1.3;
+        margin-top: 0;
+    }
+
+    h2 {
+        font-size: 20px;
+        margin-top: 32px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    .description {
+        color: #555;
+        font-size: 14px;
+    }
+
+    .formula {
+        background: #f4f6f9;
+        border-left: 4px solid #6486a6;
+        padding: 14px;
+        margin: 15px 0;
+        font-family: Georgia, serif;
+        font-size: 21px;
+        text-align: center;
+    }
+
+    .control {
+        margin: 24px 0;
+    }
+
+    .control-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-weight: bold;
+    }
+
+    input[type="number"] {
+        width: 155px;
+        padding: 8px;
+        font-size: 16px;
+        text-align: right;
+        border: 1px solid #aab4be;
+        border-radius: 5px;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        accent-color: #527fa8;
+        margin: 16px 0 4px;
+    }
+
+    input[type="checkbox"] {
+        accent-color: #527fa8;
+    }
+
+    .scale {
+        display: flex;
+        justify-content: space-between;
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin: 4px 4px 4px 0;
+        border: 1px solid #acb7c1;
+        background: #f6f8fb;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    button:hover {
+        background: #e0eaf4;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: right;
+    }
+
+    th:first-child,
+    td:first-child {
+        text-align: left;
+    }
+
+    th {
+        background: #edf1f5;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .negative {
+        color: #b52b2b;
+    }
+
+    .muted {
+        color: #777;
+    }
+
+    .highlight {
+        background: #e9eff5;
+        font-weight: bold;
+    }
+
+    .total {
+        font-weight: bold;
+        background: #e4ebf2;
+    }
+
+    .results {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin: 20px 0;
+    }
+
+    .result-card {
+        border: 1px solid #ccd5de;
+        border-radius: 7px;
+        padding: 18px;
+        background: #f8f9fb;
+    }
+
+    .result-title {
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    .result-value {
+        font-size: 30px;
+        font-weight: bold;
+        color: #315f91;
+        margin: 8px 0;
+    }
+
+    .result-small {
+        color: #555;
+        font-size: 13px;
+    }
+
+    .warning {
+        padding: 12px;
+        margin: 15px 0;
+        background: #fff4df;
+        border: 1px solid #dfbe83;
+        border-radius: 5px;
+    }
+
+    .bar-row {
+        margin: 20px 0;
+    }
+
+    .bar-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .bar-track {
+        width: 100%;
+        height: 24px;
+        background: #e9edf1;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: #6489ad;
+        border-radius: 4px;
+        transition: width 0.12s;
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 15px 0;
+    }
+
+    details {
+        border: 1px solid #d6dce2;
+        border-radius: 5px;
+        padding: 14px;
+        margin: 20px 0;
+    }
+
+    summary {
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .sources {
+        border-top: 1px solid #ddd;
+        padding-top: 16px;
+        margin-top: 30px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 13px;
+        margin: 10px 0;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .swatch {
+        display: inline-block;
+        width: 14px;
+        height: 4px;
+    }
+
+    @media (max-width: 700px) {
+        body {
+            padding: 6px;
+        }
+
+        main {
+            padding: 15px;
+        }
+
+        h1 {
+            font-size: 21px;
+        }
+
+        .results {
+            grid-template-columns: 1fr;
+        }
+
+        th, td {
+            font-size: 12px;
+            padding: 7px 5px;
+        }
+
+        input[type="number"] {
+            width: 125px;
+            font-size: 14px;
+        }
+    }
+
+    @media print {
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        main {
+            border: none;
+            padding: 0;
+        }
+
+        button,
+        input[type="range"],
+        .scale {
+            display: none;
+        }
+
+        .result-card {
+            break-inside: avoid;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>
+    Перепись населения СССР 1939 г.<br>
+    Модель первичного двойного счёта
+</h1>
+
+<p class="description">
+    Анализ чувствительности величины первичного двойного счёта
+    к различным оценкам действительной численности населения
+    и предположениям о первичном недоучёте.
+</p>
+
+<h2>1. Методика</h2>
+
+<p>Используются следующие обозначения:</p>
+
+<ul>
+    <li>
+        <b>E</b> — первоначальный итог переписи,
+        до последующих добавлений с контрольных бланков
+        и централизованных поправок;
+    </li>
+
+    <li>
+        <b>T</b> — действительная или реконструированная
+        численность населения;
+    </li>
+
+    <li>
+        <b>D</b> — первичный двойной счёт и другие лишние
+        записи в первоначальном массиве;
+    </li>
+
+    <li>
+        <b>U</b> — действительный недоучёт населения
+        первоначальным массивом.
+    </li>
+</ul>
+
+<div class="formula">
+    T = E − D + U
+</div>
+
+<p>
+    При заданной величине первичного недоучёта
+    необходимая величина первичного двойного счёта составляет:
+</p>
+
+<div class="formula">
+    D = E − T + U
+</div>
+
+<h2>2. Исходные данные</h2>
+
+<div class="control-header">
+    <label for="initialPopulation">
+        Первоначальный итог переписи E, человек
+    </label>
+
+    <input type="number"
+           id="initialPopulation"
+           min="1"
+           step="1"
+           value="167309361">
+</div>
+
+<p class="description">
+    По умолчанию — архивный первоначальный итог,
+    приведённый АДХ (1993, стр. 31).
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Исследовательская оценка</th>
+            <th>Действительная численность T</th>
+            <th>Разность T − E</th>
+        </tr>
+    </thead>
+
+    <tbody id="initialTable"></tbody>
+</table>
+
+<details>
+    <summary>Добавить собственную оценку численности</summary>
+
+    <p>
+        <label>
+            <input type="checkbox" id="customEnabled">
+            Использовать дополнительную оценку
+        </label>
+    </p>
+
+    <div class="control-header">
+        <label for="customPopulation">
+            Действительная численность населения, человек
+        </label>
+
+        <input type="number"
+               id="customPopulation"
+               min="1"
+               step="1"
+               value="167000000">
+    </div>
+</details>
+
+<h2>3. Предполагаемый первичный недоучёт</h2>
+
+<div class="control">
+
+    <div class="control-header">
+        <label for="undercountInput">
+            Первичный недоучёт U, тыс. человек
+        </label>
+
+        <input type="number"
+               id="undercountInput"
+               min="0"
+               max="7000"
+               step="0.001"
+               value="1770">
+    </div>
+
+    <input type="range"
+           id="undercountSlider"
+           min="0"
+           max="7000"
+           step="10"
+           value="1770">
+
+    <div class="scale">
+        <span>0</span>
+        <span>1 млн</span>
+        <span>2 млн</span>
+        <span>3 млн</span>
+        <span>4 млн</span>
+        <span>5 млн</span>
+        <span>6 млн</span>
+        <span>7 млн</span>
+    </div>
+
+    <div>
+        <button onclick="setUndercount(0)">0</button>
+
+        <button onclick="setUndercount(300)">
+            300 тыс.
+        </button>
+
+        <button onclick="setUndercount(500)">
+            500 тыс.
+        </button>
+
+        <button onclick="setUndercount(750)">
+            750 тыс.
+        </button>
+
+        <button onclick="setUndercount(1000)">
+            1 млн
+        </button>
+
+        <button onclick="setUndercount(1139.611)">
+            1 139 611 (АДХ I)
+        </button>
+
+        <button onclick="setUndercount(1500)">
+            1,5 млн
+        </button>
+
+        <button onclick="setUndercount(2000)">
+            2 млн
+        </button>
+
+        <button onclick="setUndercount(3000)">
+            3 млн
+        </button>
+    </div>
+
+</div>
+
+<p class="description">
+    Выбранный недоучёт составляет
+    <strong id="undercountPercent"></strong>
+    первоначальной численности населения.
+</p>
+
+<h2>4. Необходимая величина первичного двойного счёта</h2>
+
+<div class="results" id="resultCards"></div>
+
+<div id="warnings" class="warning" hidden></div>
+
+<div id="barChart"></div>
+
+<h2>5. График чувствительности</h2>
+
+<p class="description">
+    Зависимость необходимой величины первичного двойного счёта
+    от предполагаемой величины первичного недоучёта.
+    Отрицательные расчётные значения означают несовместимость
+    соответствующей оценки численности с данным предположением
+    при условии D ≥ 0.
+</p>
+
+<svg id="lineChart"
+     viewBox="0 0 1000 480"
+     role="img"
+     aria-label="Зависимость двойного счёта от недоучёта">
+</svg>
+
+<div class="legend" id="chartLegend"></div>
+
+<h2>6. Подробный баланс первоначального населения</h2>
+
+<div class="table-wrapper">
+<table>
+    <thead>
+        <tr>
+            <th>Исследовательская оценка</th>
+            <th>E</th>
+            <th>T</th>
+            <th>U</th>
+            <th>D</th>
+            <th>D / E, %</th>
+        </tr>
+    </thead>
+
+    <tbody id="balanceTable"></tbody>
+</table>
+</div>
+
+<h2>7. Обратный расчёт необходимого недоучёта</h2>
+
+<p>
+    Если задать предполагаемую величину первичного
+    двойного счёта, то необходимая величина первичного
+    недоучёта определяется следующим образом:
+</p>
+
+<div class="formula">
+    U = T − E + D
+</div>
+
+<div class="control">
+
+    <div class="control-header">
+        <label for="duplicateInput">
+            Предполагаемый первичный двойной счёт D,
+            тыс. человек
+        </label>
+
+        <input type="number"
+               id="duplicateInput"
+               min="0"
+               max="7000"
+               step="0.001"
+               value="1000">
+    </div>
+
+    <input type="range"
+           id="duplicateSlider"
+           min="0"
+           max="7000"
+           step="10"
+           value="1000">
+
+    <div class="scale">
+        <span>0</span>
+        <span>1 млн</span>
+        <span>2 млн</span>
+        <span>3 млн</span>
+        <span>4 млн</span>
+        <span>5 млн</span>
+        <span>6 млн</span>
+        <span>7 млн</span>
+    </div>
+
+    <div>
+        <button onclick="setDuplicate(0)">0</button>
+
+        <button onclick="setDuplicate(250)">
+            250 тыс.
+        </button>
+
+        <button onclick="setDuplicate(500)">
+            500 тыс.
+        </button>
+
+        <button onclick="setDuplicate(750)">
+            750 тыс.
+        </button>
+
+        <button onclick="setDuplicate(1000)">
+            1 млн
+        </button>
+
+        <button onclick="setDuplicate(1500)">
+            1,5 млн
+        </button>
+
+        <button onclick="setDuplicate(2000)">
+            2 млн
+        </button>
+
+        <button onclick="setDuplicate(5000)">
+            Галин: 5 млн
+        </button>
+
+        <button onclick="setDuplicate(6000)">
+            Галин: 6 млн
+        </button>
+    </div>
+
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Исследовательская оценка</th>
+            <th>Необходимый недоучёт U</th>
+            <th>U / T, %</th>
+        </tr>
+    </thead>
+
+    <tbody id="reverseTable"></tbody>
+</table>
+
+<h2>8. Совокупный переучёт населения</h2>
+
+<p>
+    К первичному двойному счёту можно добавить
+    предполагаемую величину последующих необоснованных
+    добавлений: централизованную фиктивную приписку
+    и необоснованную часть добавлений с контрольных бланков.
+</p>
+
+<div class="formula">
+    A = D + F + K*
+</div>
+
+<p class="description">
+    Здесь A — валовой переучёт, F — централизованная
+    фиктивная приписка, K* — необоснованная часть
+    добавлений с контрольных бланков.
+</p>
+
+<div class="control-header">
+    <label for="laterMin">
+        Последующие приписки — нижний сценарий, тыс.
+    </label>
+
+    <input type="number"
+           id="laterMin"
+           min="0"
+           step="0.001"
+           value="1741.490">
+</div>
+
+<br>
+
+<div class="control-header">
+    <label for="laterMax">
+        Последующие приписки — верхний сценарий, тыс.
+    </label>
+
+    <input type="number"
+           id="laterMax"
+           min="0"
+           step="0.001"
+           value="3200">
+</div>
+
+<p class="description">
+    Нижний сценарий по умолчанию соответствует половой
+    сумме централизованной фиктивной приписки Богоявленского.
+    Верхний сценарий 3,2 млн является условным, а не
+    документально установленной границей.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Исследовательская оценка</th>
+            <th>Первичный двойной счёт</th>
+            <th>Совокупный переучёт: нижний сценарий</th>
+            <th>Совокупный переучёт: верхний сценарий</th>
+        </tr>
+    </thead>
+
+    <tbody id="combinedTable"></tbody>
+</table>
+
+<p class="description">
+    Величины совокупного переучёта здесь являются валовыми,
+    то есть приведены без вычета действительного недоучёта.
+    Они не тождественны чистому завышению официальной
+    численности населения.
+</p>
+
+<h2>9. Таблица чувствительности</h2>
+
+<p class="description">
+    Все абсолютные величины в этой таблице —
+    в тысячах человек.
+</p>
+
+<div class="table-wrapper">
+<table>
+    <thead id="sensitivityHead"></thead>
+    <tbody id="sensitivityBody"></tbody>
+</table>
+</div>
+
+<div>
+    <button onclick="downloadSensitivity()">
+        Экспорт таблицы в CSV
+    </button>
+
+    <button onclick="copyResults()">
+        Копировать текущие результаты для Excel
+    </button>
+
+    <button onclick="resetModel()">
+        Восстановить исходные параметры
+    </button>
+
+    <button onclick="window.print()">
+        Печать / сохранение в PDF
+    </button>
+</div>
+
+<p id="status" class="description"></p>
+
+<div class="sources">
+
+    <h2>10. Источники и ограничения модели</h2>
+
+    <p>
+        <b>1. Андреев Е.М., Дарский Л.Е., Харькова Т.Л.</b>
+        Население Советского Союза. 1922–1991.
+        М.: Наука, 1993.
+    </p>
+
+    <p>
+        Стр. 31–34, таблица 12:
+        первоначальная численность 167 309 361 человек,
+        оценки скорректированной численности
+        168 448 972 и 168 870 874 человека.
+    </p>
+
+    <p>
+        <b>2. Андреев Е.М., Дарский Л.Е., Харькова Т.Л.</b>
+        Демографическая история России: 1927–1959.
+        М., 1998. Стр. 34–37.
+    </p>
+
+    <p>
+        <b>3. Жиромская В.Б.</b>
+        Всесоюзная перепись населения 1939 г.:
+        история проведения, оценка достоверности //
+        Всесоюзная перепись населения 1939 года.
+        Основные итоги. М.: Наука, 1992.
+        Оценка около 167,6 млн человек.
+    </p>
+
+    <p>
+        <b>4. Волков А.Г.</b>
+        Как стало кривым зеркало общества
+        (К 60-летию переписи 1937 г.) //
+        Вопросы статистики. 1997. № 3.
+        Стр. 14–21.
+        Оценка около 167,6 млн человек.
+    </p>
+
+    <p>
+        <b>5. Максудов С.</b>
+        Некоторые проблемы оценки потерь населения
+        в годы коллективизации //
+        Демографическое обозрение. 2015.
+        Т. 2. № 3. Стр. 148–149.
+        В модели используется оценка 168,564 млн
+        из таблицы 2.
+    </p>
+
+    <p>
+        <b>6. Тольц М.С.</b>
+        Итоги переписи населения СССР 1939 г.:
+        две проблемы адекватности //
+        Демографическое обозрение. 2020.
+        Т. 7. № 1. Стр. 100–117.
+    </p>
+
+    <p>
+        <a href="https://doi.org/10.17323/demreview.v7i1.10822"
+           target="_blank" rel="noopener">
+            DOI: 10.17323/demreview.v7i1.10822
+        </a>
+    </p>
+
+    <p>
+        <b>7. Галин П.</b>
+        Как производились переписи населения в СССР.
+        Мюнхен, 1951. Стр. 32–34, 36–37.
+    </p>
+
+    <p>
+        Предложенная Галиным оценка переучёта в 5–6 млн
+        человек не является надёжно установленной
+        величиной именно первичного двойного счёта.
+    </p>
+
+    <p>
+        <b>8. Богоявленский Д.Д.</b>
+        О приписках в переписи 1939 г. //
+        Демоскоп Weekly. 2013. № 571–572.
+    </p>
+
+    <p>
+        <a href="https://www.demoscope.ru/weekly/2013/0571/arxiv01.php"
+           target="_blank" rel="noopener">
+            Полный текст статьи
+        </a>.
+    </p>
+
+    <h3>Методологические ограничения</h3>
+
+    <p>
+        Первичный двойной счёт и первичный недоучёт
+        непосредственно не установлены.
+        Из соотношения E и T можно определить только
+        их разность, но не абсолютную величину
+        каждого из этих явлений.
+    </p>
+
+    <p>
+        Поэтому калькулятор не оценивает первичный двойной
+        счёт независимо, а вычисляет его необходимую величину
+        при заданных пользователем предположениях.
+    </p>
+
+    <p>
+        Предположения о первичном недоучёте и действительной
+        численности населения должны быть согласованы
+        между собой. Отрицательные значения D или U
+        означают несовместимость соответствующих предположений
+        с принятой моделью неотрицательного переучёта
+        и недоучёта.
+    </p>
+
+    <p>
+        Первоначальный итог E включает частично расчётные
+        сведения о населении труднодоступных районов.
+        В модели возможные ошибки этих расчётных оценок
+        не выделяются в самостоятельную составляющую.
+    </p>
+
+    <p>
+        Первичный двойной счёт не следует смешивать
+        с необоснованными добавлениями, возникшими
+        при последующей разработке контрольных бланков.
+    </p>
+
+    <p>
+        Сценарии совокупного переучёта имеют иллюстративное
+        значение. Их арифметическое суммирование не доказывает
+        историческую совместимость всех выбранных параметров.
+    </p>
+
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+// ----------------------------------------------------
+// 1. Исходные параметры
+// ----------------------------------------------------
+
+const DEFAULT_E = 167309361;
+
+const DEFAULT_U = 1770;  // тыс. человек
+
+const DEFAULT_D = 1000;  // тыс. человек
+
+const DEFAULT_LATER_MIN = 1741.490;
+
+const DEFAULT_LATER_MAX = 3200;
+
+const ESTIMATES = [
+    {
+        name: "Жиромская, Волков",
+        short: "Жиромская, Волков",
+        population: 167600000,
+        color: "#315f91"
+    },
+    {
+        name: "АДХ — нижняя оценка",
+        short: "АДХ I",
+        population: 168448972,
+        color: "#5286ae"
+    },
+    {
+        name: "Максудов",
+        short: "Максудов",
+        population: 168564000,
+        color: "#68896c"
+    },
+    {
+        name: "АДХ — верхняя оценка",
+        short: "АДХ II",
+        population: 168870874,
+        color: "#ad8051"
+    }
+];
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const $ = id => document.getElementById(id);
+
+// ----------------------------------------------------
+// 2. Вспомогательные функции
+// ----------------------------------------------------
+
+function fmt(n, digits = 0) {
+
+    if (!Number.isFinite(n)) {
+        return "—";
+    }
+
+    return n.toLocaleString("ru-RU", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+}
+
+function signed(n, digits = 0) {
+
+    if (!Number.isFinite(n)) {
+        return "—";
+    }
+
+    return (n > 0 ? "+" : "") + fmt(n, digits);
+}
+
+function pct(n, digits = 2) {
+    return fmt(n, digits) + "%";
+}
+
+function getNumber(id, fallback, minimum = 0) {
+
+    const v = $(id).valueAsNumber;
+
+    return Number.isFinite(v)
+        ? Math.max(minimum, v)
+        : fallback;
+}
+
+function personCountFromThousands(id, fallback) {
+
+    return Math.round(
+        getNumber(id, fallback) * 1000
+    );
+}
+
+function td(row, value, className = "") {
+
+    const cell = document.createElement("td");
+
+    cell.textContent = value;
+
+    if (className) {
+        cell.className = className;
+    }
+
+    row.appendChild(cell);
+
+    return cell;
+}
+
+function getEstimates() {
+
+    const list = ESTIMATES.map(e => ({...e}));
+
+    if ($("customEnabled").checked) {
+
+        list.push({
+            name: "Собственная оценка",
+            short: "Собственная",
+            population: Math.round(
+                getNumber("customPopulation", 167000000, 1)
+            ),
+            color: "#9b6c9a"
+        });
+    }
+
+    return list;
+}
+
+function svgElement(parent, tag, attrs = {}, text = null) {
+
+    const el = document.createElementNS(SVG_NS, tag);
+
+    for (const [key, value] of Object.entries(attrs)) {
+        el.setAttribute(key, value);
+    }
+
+    if (text !== null) {
+        el.textContent = text;
+    }
+
+    parent.appendChild(el);
+
+    return el;
+}
+
+function svgText(parent, x, y, text, attrs = {}) {
+
+    return svgElement(parent, "text", {
+        x,
+        y,
+        fill: "#333",
+        "font-family": "Arial, sans-serif",
+        "font-size": 13,
+        ...attrs
+    }, text);
+}
+
+// ----------------------------------------------------
+// 3. Основная модель
+// ----------------------------------------------------
+
+function calculateDuplicate(E, T, U) {
+
+    return E - T + U;
+}
+
+function calculateUndercount(E, T, D) {
+
+    return T - E + D;
+}
+
+function getModel() {
+
+    const E = Math.round(
+        getNumber("initialPopulation", DEFAULT_E, 1)
+    );
+
+    const U = personCountFromThousands(
+        "undercountInput", DEFAULT_U
+    );
+
+    const reverseD = personCountFromThousands(
+        "duplicateInput", DEFAULT_D
+    );
+
+    const laterMin = personCountFromThousands(
+        "laterMin", DEFAULT_LATER_MIN
+    );
+
+    const laterMax = personCountFromThousands(
+        "laterMax", DEFAULT_LATER_MAX
+    );
+
+    const estimates = getEstimates().map(e => {
+
+        const D = calculateDuplicate(
+            E, e.population, U
+        );
+
+        const requiredU = calculateUndercount(
+            E, e.population, reverseD
+        );
+
+        return {
+            ...e,
+            D,
+            requiredU,
+            difference: e.population - E,
+            valid: D >= 0
+        };
+    });
+
+    return {
+        E,
+        U,
+        reverseD,
+        laterMin,
+        laterMax,
+        estimates
+    };
+}
+
+// ----------------------------------------------------
+// 4. Исходные численности
+// ----------------------------------------------------
+
+function drawInitialTable(model) {
+
+    const body = $("initialTable");
+
+    body.replaceChildren();
+
+    for (const e of model.estimates) {
+
+        const row = document.createElement("tr");
+
+        td(row, e.name);
+
+        td(row, fmt(e.population));
+
+        td(row, signed(e.difference));
+
+        body.appendChild(row);
+    }
+
+    $("undercountPercent").textContent =
+        pct(100 * model.U / model.E);
+}
+
+// ----------------------------------------------------
+// 5. Карточки результатов
+// ----------------------------------------------------
+
+function drawResultCards(model) {
+
+    const container = $("resultCards");
+
+    container.replaceChildren();
+
+    const warnings = [];
+
+    for (const e of model.estimates) {
+
+        const card = document.createElement("div");
+
+        card.className = "result-card";
+
+        const title = document.createElement("div");
+
+        title.className = "result-title";
+
+        title.textContent = e.name;
+
+        card.appendChild(title);
+
+        const value = document.createElement("div");
+
+        value.className = "result-value";
+
+        if (e.valid) {
+
+            value.textContent = fmt(e.D);
+
+        } else {
+
+            value.textContent = "Несовместимо";
+
+            value.classList.add("negative");
+
+            value.style.fontSize = "24px";
+
+            warnings.push(
+                e.name + ": для неотрицательного " +
+                "двойного счёта необходим недоучёт " +
+                "не менее " +
+                fmt(Math.max(0, e.difference)) +
+                " человек."
+            );
+        }
+
+        card.appendChild(value);
+
+        const detail = document.createElement("div");
+
+        detail.className = "result-small";
+
+        if (e.valid) {
+
+            detail.textContent =
+                "Первичный двойной счёт: " +
+                pct(100 * e.D / model.E) +
+                " первоначального итога";
+
+        } else {
+
+            detail.textContent =
+                "Формальный результат D = " +
+                fmt(e.D) + " человек";
+        }
+
+        card.appendChild(detail);
+
+        const detail2 = document.createElement("div");
+
+        detail2.className = "result-small";
+
+        detail2.textContent =
+            "Минимально необходимый недоучёт: " +
+            fmt(Math.max(0, e.difference));
+
+        card.appendChild(detail2);
+
+        container.appendChild(card);
+    }
+
+    if (model.laterMax < model.laterMin) {
+
+        warnings.push(
+            "Верхний сценарий последующих приписок " +
+            "меньше нижнего. Проверьте введённые параметры."
+        );
+    }
+
+    $("warnings").hidden = warnings.length === 0;
+
+    $("warnings").textContent = warnings.join(" ");
+}
+
+// ----------------------------------------------------
+// 6. Горизонтальная диаграмма
+// ----------------------------------------------------
+
+function drawBars(model) {
+
+    const container = $("barChart");
+
+    container.replaceChildren();
+
+    const maxValue = Math.max(
+        1000000,
+        ...model.estimates.map(e => Math.max(0, e.D))
+    );
+
+    const scale = Math.ceil(maxValue / 500000) * 500000;
+
+    for (const e of model.estimates) {
+
+        const row = document.createElement("div");
+
+        row.className = "bar-row";
+
+        const header = document.createElement("div");
+
+        header.className = "bar-header";
+
+        const label = document.createElement("span");
+
+        label.textContent = e.name;
+
+        const value = document.createElement("strong");
+
+        value.textContent = e.valid
+            ? fmt(e.D)
+            : "Несовместимо";
+
+        if (!e.valid) {
+            value.className = "negative";
+        }
+
+        header.append(label, value);
+
+        const track = document.createElement("div");
+
+        track.className = "bar-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "bar-fill";
+
+        fill.style.backgroundColor = e.color;
+
+        fill.style.width =
+            Math.max(0, 100 * e.D / scale) + "%";
+
+        track.appendChild(fill);
+
+        row.append(header, track);
+
+        container.appendChild(row);
+    }
+
+    const caption = document.createElement("p");
+
+    caption.className = "description";
+
+    caption.textContent =
+        "Общая шкала диаграммы: от 0 до " +
+        fmt(scale) + " человек.";
+
+    container.appendChild(caption);
+}
+
+// ----------------------------------------------------
+// 7. График чувствительности
+// ----------------------------------------------------
+
+function drawLineChart(model) {
+
+    const svg = $("lineChart");
+
+    svg.replaceChildren();
+
+    const left = 85;
+    const right = 960;
+    const top = 30;
+    const bottom = 410;
+
+    // Координаты графика в миллионах человек.
+
+    const xMax = Math.max(
+        3.5,
+        Math.ceil(model.U / 500000) * 0.5,
+        ...model.estimates.map(
+            e => Math.max(0, e.difference / 1000000)
+        )
+    );
+
+    const allY = [0];
+
+    for (const e of model.estimates) {
+
+        allY.push(
+            (model.E - e.population) / 1000000,
+            (model.E - e.population) / 1000000 + xMax
+        );
+    }
+
+    const rawMin = Math.min(...allY);
+
+    const rawMax = Math.max(...allY);
+
+    const yStep = Math.max(
+        0.5,
+        Math.ceil((rawMax - rawMin) / 5) * 0.1
+    );
+
+    const yMin = Math.floor(rawMin / yStep) * yStep;
+
+    const yMax = Math.ceil(rawMax / yStep) * yStep;
+
+    const X = n =>
+        left + n / xMax * (right - left);
+
+    const Y = n =>
+        bottom - (n - yMin) /
+        (yMax - yMin) * (bottom - top);
+
+    // Область отрицательных значений D.
+
+    if (yMin < 0) {
+
+        svgElement(svg, "rect", {
+            x: left,
+            y: Y(0),
+            width: right - left,
+            height: bottom - Y(0),
+            fill: "#f8e9e9"
+        });
+
+        svgText(svg, right - 10, bottom - 12,
+            "D < 0: несовместимые предположения", {
+                "text-anchor": "end",
+                fill: "#a65353"
+            }
+        );
+    }
+
+    // Горизонтальная сетка.
+
+    for (let y = yMin; y <= yMax + 0.00001; y += yStep) {
+
+        const zero = Math.abs(y) < 0.00001;
+
+        svgElement(svg, "line", {
+            x1: left,
+            x2: right,
+            y1: Y(y),
+            y2: Y(y),
+            stroke: zero ? "#666" : "#dfe4e9",
+            "stroke-width": zero ? 1.5 : 1
+        });
+
+        svgText(svg, left - 10, Y(y) + 4,
+            fmt(zero ? 0 : y, 1), {
+                "text-anchor": "end"
+            }
+        );
+    }
+
+    // Вертикальная сетка.
+
+    const xStep = xMax <= 4 ? 0.5 : 1;
+
+    for (let x = 0; x <= xMax + 0.00001; x += xStep) {
+
+        svgElement(svg, "line", {
+            x1: X(x),
+            x2: X(x),
+            y1: top,
+            y2: bottom,
+            stroke: "#dfe4e9"
+        });
+
+        svgText(svg, X(x), bottom + 22, fmt(x, 1), {
+            "text-anchor": "middle"
+        });
+    }
+
+    // Подписи осей.
+
+    svgText(svg, (left + right) / 2, 466,
+        "Первичный недоучёт U, млн человек", {
+            "text-anchor": "middle",
+            "font-weight": "bold"
+        }
+    );
+
+    svgText(svg, 20, (top + bottom) / 2,
+        "Первичный двойной счёт D, млн человек", {
+            transform:
+                "rotate(-90 20 " + (top + bottom) / 2 + ")",
+            "text-anchor": "middle",
+            "font-weight": "bold"
+        }
+    );
+
+    // Линия текущего значения U.
+
+    const selectedU = model.U / 1000000;
+
+    svgElement(svg, "line", {
+        x1: X(selectedU),
+        x2: X(selectedU),
+        y1: top,
+        y2: bottom,
+        stroke: "#777",
+        "stroke-width": 1.5,
+        "stroke-dasharray": "5 5"
+    });
+
+    svgText(svg,
+        Math.min(right - 45, Math.max(left + 45, X(selectedU))),
+        18,
+        "U = " + fmt(selectedU, 3), {
+            "text-anchor": "middle",
+            "font-weight": "bold"
+        }
+    );
+
+    // Линии исследовательских вариантов.
+
+    for (const e of model.estimates) {
+
+        const intercept =
+            (model.E - e.population) / 1000000;
+
+        const y0 = intercept;
+
+        const y1 = intercept + xMax;
+
+        svgElement(svg, "line", {
+            x1: X(0),
+            y1: Y(y0),
+            x2: X(xMax),
+            y2: Y(y1),
+            stroke: e.color,
+            "stroke-width": 2.5
+        });
+
+        const currentD = e.D / 1000000;
+
+        const point = svgElement(svg, "circle", {
+            cx: X(selectedU),
+            cy: Y(currentD),
+            r: 5.5,
+            fill: e.color,
+            stroke: "white",
+            "stroke-width": 2
+        });
+
+        svgElement(point, "title", {},
+            e.name + ": D = " + fmt(e.D)
+        );
+
+        // Точка пересечения с D = 0.
+
+        const zeroU =
+            (e.population - model.E) / 1000000;
+
+        if (zeroU >= 0 && zeroU <= xMax) {
+
+            const zeroPoint = svgElement(svg, "circle", {
+                cx: X(zeroU),
+                cy: Y(0),
+                r: 4,
+                fill: "white",
+                stroke: e.color,
+                "stroke-width": 2
+            });
+
+            svgElement(zeroPoint, "title", {},
+                e.name +
+                ": минимальный U = " +
+                fmt(zeroU * 1000000)
+            );
+        }
+    }
+
+    // Легенда.
+
+    const legend = $("chartLegend");
+
+    legend.replaceChildren();
+
+    for (const e of model.estimates) {
+
+        const item = document.createElement("div");
+
+        item.className = "legend-item";
+
+        const swatch = document.createElement("span");
+
+        swatch.className = "swatch";
+
+        swatch.style.backgroundColor = e.color;
+
+        const label = document.createElement("span");
+
+        label.textContent = e.name;
+
+        item.append(swatch, label);
+
+        legend.appendChild(item);
+    }
+}
+
+// ----------------------------------------------------
+// 8. Подробные таблицы
+// ----------------------------------------------------
+
+function drawBalanceTable(model) {
+
+    const body = $("balanceTable");
+
+    body.replaceChildren();
+
+    for (const e of model.estimates) {
+
+        const row = document.createElement("tr");
+
+        td(row, e.name);
+
+        td(row, fmt(model.E));
+
+        td(row, fmt(e.population));
+
+        td(row, fmt(model.U));
+
+        td(row, fmt(e.D), e.valid ? "" : "negative");
+
+        td(row,
+            e.valid ? pct(100 * e.D / model.E) : "—"
+        );
+
+        body.appendChild(row);
+    }
+}
+
+function drawReverseTable(model) {
+
+    const body = $("reverseTable");
+
+    body.replaceChildren();
+
+    for (const e of model.estimates) {
+
+        const row = document.createElement("tr");
+
+        td(row, e.name);
+
+        td(row,
+            e.requiredU >= 0
+                ? fmt(e.requiredU)
+                : "Несовместимо",
+            e.requiredU < 0 ? "negative" : ""
+        );
+
+        td(row,
+            e.requiredU >= 0
+                ? pct(100 * e.requiredU / e.population)
+                : "—"
+        );
+
+        body.appendChild(row);
+    }
+}
+
+function drawCombinedTable(model) {
+
+    const body = $("combinedTable");
+
+    body.replaceChildren();
+
+    for (const e of model.estimates) {
+
+        const row = document.createElement("tr");
+
+        td(row, e.name);
+
+        if (!e.valid) {
+
+            td(row, "Несовместимо", "negative");
+
+            td(row, "—");
+
+            td(row, "—");
+
+        } else {
+
+            td(row, fmt(e.D));
+
+            td(row, fmt(e.D + model.laterMin));
+
+            td(row,
+                model.laterMax >= model.laterMin
+                    ? fmt(e.D + model.laterMax)
+                    : "—"
+            );
+        }
+
+        body.appendChild(row);
+    }
+}
+
+// ----------------------------------------------------
+// 9. Таблица чувствительности
+// ----------------------------------------------------
+
+function sensitivityValues(model) {
+
+    const values = [
+        0,
+        300000,
+        500000,
+        750000,
+        1000000,
+        1139611,
+        1140000,
+        1250000,
+        1500000,
+        1750000,
+        2000000,
+        2500000,
+        3000000,
+        4000000,
+        5000000,
+        6000000,
+        7000000,
+        model.U
+    ];
+
+    return [...new Set(values)].sort((a, b) => a - b);
+}
+
+function drawSensitivityTable(model) {
+
+    const head = $("sensitivityHead");
+
+    const body = $("sensitivityBody");
+
+    head.replaceChildren();
+
+    body.replaceChildren();
+
+    const header = document.createElement("tr");
+
+    for (const text of [
+        "Первичный недоучёт U",
+        ...model.estimates.map(e => e.short)
+    ]) {
+
+        const th = document.createElement("th");
+
+        th.textContent = text;
+
+        header.appendChild(th);
+    }
+
+    head.appendChild(header);
+
+    for (const U of sensitivityValues(model)) {
+
+        const row = document.createElement("tr");
+
+        if (U === model.U) {
+            row.className = "highlight";
+        }
+
+        td(row, fmt(U / 1000, 3));
+
+        for (const e of model.estimates) {
+
+            const D = calculateDuplicate(
+                model.E, e.population, U
+            );
+
+            td(row,
+                D >= 0 ? fmt(D / 1000, 3) : "—",
+                D < 0 ? "muted" : ""
+            );
+        }
+
+        body.appendChild(row);
+    }
+}
+
+// ----------------------------------------------------
+// 10. Обновление модели
+// ----------------------------------------------------
+
+function update() {
+
+    const model = getModel();
+
+    drawInitialTable(model);
+
+    drawResultCards(model);
+
+    drawBars(model);
+
+    drawLineChart(model);
+
+    drawBalanceTable(model);
+
+    drawReverseTable(model);
+
+    drawCombinedTable(model);
+
+    drawSensitivityTable(model);
+
+    $("status").textContent = "";
+}
+
+function syncControl(inputId, sliderId, value) {
+
+    const input = $(inputId);
+
+    const slider = $(sliderId);
+
+    value = Math.max(0, Number(value) || 0);
+
+    if (value > Number(slider.max)) {
+
+        slider.max =
+            Math.ceil(value / 1000) * 1000;
+    }
+
+    input.max = slider.max;
+
+    input.value = value;
+
+    slider.value = value;
+}
+
+function setUndercount(value) {
+
+    syncControl(
+        "undercountInput",
+        "undercountSlider",
+        value
+    );
+
+    update();
+}
+
+function setDuplicate(value) {
+
+    syncControl(
+        "duplicateInput",
+        "duplicateSlider",
+        value
+    );
+
+    update();
+}
+
+function resetModel() {
+
+    $("initialPopulation").value = DEFAULT_E;
+
+    $("customEnabled").checked = false;
+
+    $("customPopulation").value = 167000000;
+
+    $("laterMin").value = DEFAULT_LATER_MIN;
+
+    $("laterMax").value = DEFAULT_LATER_MAX;
+
+    $("undercountSlider").max = 7000;
+
+    $("duplicateSlider").max = 7000;
+
+    syncControl(
+        "undercountInput",
+        "undercountSlider",
+        DEFAULT_U
+    );
+
+    syncControl(
+        "duplicateInput",
+        "duplicateSlider",
+        DEFAULT_D
+    );
+
+    update();
+}
+
+// ----------------------------------------------------
+// 11. Экспорт в CSV
+// ----------------------------------------------------
+
+function csvCell(value) {
+
+    return '"' +
+        String(value).replace(/"/g, '""') +
+        '"';
+}
+
+function downloadSensitivity() {
+
+    const model = getModel();
+
+    // В CSV абсолютные величины выражены
+    // в отдельных человеках, а не тысячах.
+
+    const rows = [
+        [
+            "Первичный недоучёт U, человек",
+            ...model.estimates.map(e => e.name)
+        ]
+    ];
+
+    for (const U of sensitivityValues(model)) {
+
+        const row = [U];
+
+        for (const e of model.estimates) {
+
+            const D = calculateDuplicate(
+                model.E, e.population, U
+            );
+
+            row.push(D >= 0 ? D : "");
+        }
+
+        rows.push(row);
+    }
+
+    const csv = "\uFEFF" + rows
+        .map(row => row.map(csvCell).join(";"))
+        .join("\r\n");
+
+    const blob = new Blob(
+        [csv],
+        {type: "text/csv;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+        "1939-census-double-count-sensitivity.csv";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    $("status").textContent =
+        "Таблица подготовлена для сохранения в CSV.";
+}
+
+// ----------------------------------------------------
+// 12. Копирование текущих результатов
+// ----------------------------------------------------
+
+async function copyResults() {
+
+    const model = getModel();
+
+    const rows = [
+        [
+            "Исследовательская оценка",
+            "Первоначальный итог E",
+            "Действительная численность T",
+            "Первичный недоучёт U",
+            "Первичный двойной счёт D",
+            "Совместимость"
+        ]
+    ];
+
+    for (const e of model.estimates) {
+
+        rows.push([
+            e.name,
+            model.E,
+            e.population,
+            model.U,
+            e.D,
+            e.valid ? "Да" : "Нет"
+        ]);
+    }
+
+    rows.push([]);
+
+    rows.push([
+        "Обратный расчёт при D =",
+        model.reverseD
+    ]);
+
+    rows.push([
+        "Исследовательская оценка",
+        "Необходимый первичный недоучёт U"
+    ]);
+
+    for (const e of model.estimates) {
+
+        rows.push([
+            e.name,
+            e.requiredU
+        ]);
+    }
+
+    const text = rows
+        .map(row => row.join("\t"))
+        .join("\n");
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        $("status").textContent =
+            "Результаты скопированы.";
+
+    } catch (error) {
+
+        // Резервный вариант для локального HTML-файла.
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = text;
+
+        textarea.style.position = "fixed";
+
+        textarea.style.left = "-9999px";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        let success = false;
+
+        try {
+            success = document.execCommand("copy");
+        } catch (e) {
+            success = false;
+        }
+
+        textarea.remove();
+
+        $("status").textContent = success
+            ? "Результаты скопированы."
+            : "Не удалось скопировать. Используйте экспорт CSV.";
+    }
+}
+
+// ----------------------------------------------------
+// 13. Обработчики ввода
+// ----------------------------------------------------
+
+$("undercountSlider").addEventListener(
+    "input",
+    function () {
+        setUndercount(this.value);
+    }
+);
+
+$("undercountInput").addEventListener(
+    "input",
+    function () {
+
+        if (Number.isFinite(this.valueAsNumber) &&
+            this.valueAsNumber >= 0) {
+
+            setUndercount(this.valueAsNumber);
+        }
+    }
+);
+
+$("undercountInput").addEventListener(
+    "change",
+    function () {
+        setUndercount(this.value);
+    }
+);
+
+$("duplicateSlider").addEventListener(
+    "input",
+    function () {
+        setDuplicate(this.value);
+    }
+);
+
+$("duplicateInput").addEventListener(
+    "input",
+    function () {
+
+        if (Number.isFinite(this.valueAsNumber) &&
+            this.valueAsNumber >= 0) {
+
+            setDuplicate(this.valueAsNumber);
+        }
+    }
+);
+
+$("duplicateInput").addEventListener(
+    "change",
+    function () {
+        setDuplicate(this.value);
+    }
+);
+
+for (const id of [
+    "initialPopulation",
+    "customPopulation",
+    "laterMin",
+    "laterMax"
+]) {
+
+    $(id).addEventListener("input", update);
+
+    $(id).addEventListener("change", update);
+}
+
+$("customEnabled").addEventListener("change", update);
+
+// Первоначальный расчёт.
+
+update();
+
+</script>
+
+</body>
+</html>
+
