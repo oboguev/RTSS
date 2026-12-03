@@ -29,6 +29,7 @@ public class DeathsForYear
             final int uptoAge = 5;
             new DeathsForYear().eval(Area.RSFSR, year, cbr, cdr, uptoAge);
             new DeathsForYear().eval(Area.RSFSR, year, cbr, cdr, 17);
+            new DeathsForYear().eval(Area.RSFSR, year, cbr, cdr, 2);
             Util.out("*** Completed");
         }
         catch (Throwable ex)
@@ -55,6 +56,7 @@ public class DeathsForYear
         Util.out(String.format("Из них дети в возрастах 0-%d лет: %s", uptoAge, f2s(d_children)));
         Util.out(String.format("Или %.1f%%", d_children / d_all * 100));
         Util.noop();
+        Util.out("");
     }
 
     private String f2s(double v)
