@@ -25,6 +25,7 @@ import rtss.data.selectors.Locality;
 import rtss.forward_1926_193x.Adjust_1937;
 import rtss.forward_1926_193x.Adjust_1939;
 import rtss.util.Util;
+import rtss.util.plot.ChartXYSPlineBasic;
 import rtss.util.plot.PopulationChart;
 
 /*
@@ -51,10 +52,14 @@ public class ApplyTable
     }
 
     final boolean DoSmoothPopulation = true;
-    
-    private static final int FloorAgeBase = 0; 
-    private static final int FloorAgeLow = 3; 
-    private static final int FloorAgeHigh = 20; 
+
+    private static final int FloorAgeBase = 0;
+    private static final int FloorAgeLow = 3;
+    private static final int FloorAgeHigh = 20;
+
+    private static final boolean ShowPopulationSliceComparison = true;
+    private static final boolean ShowDivergence = false;
+    private static final boolean ShowMatchedTable = true;
 
     private void do_main(String tablePath) throws Exception
     {
@@ -70,10 +75,13 @@ public class ApplyTable
          * на размер промежутка между периписями 
          */
         PopulationContext p1939_down = move_down_1939(p1939.toTotal());
-        PopulationChart.chart("Сравнение возрастных слоёв по переписям 1937 и 1939 гг.")
-                .show("1937", p1937.toTotal())
-                .show("1939", p1939_down)
-                .display();
+        if (ShowPopulationSliceComparison)
+        {
+            PopulationChart.chart("Сравнение возрастных слоёв по переписям 1937 и 1939 гг.")
+                    .show("1937", p1937.toTotal())
+                    .show("1939", p1939_down)
+                    .display();
+        }
 
         // print_difference(p1939_down, p1937.toTotal());
 
@@ -81,9 +89,9 @@ public class ApplyTable
 
         printExpectedDeaths(p1937, p1939, mt);
         printActualDeaths(p1937, p1939_down);
-        
+
         evalRequiredAmplification(p1937, p1939, mt);
-        
+
         for_adh_population(mt);
 
         Util.out("*** Complete");
@@ -129,13 +137,16 @@ public class ApplyTable
                     final_multiplier_t = multiplier_t;
             }
 
-            Util.out("");
-            Util.out(String.format("При множителе %.4f", final_multiplier_t));
-            show_divergence(p1937, p1939, mt, final_multiplier_t, gender);
+            if (ShowDivergence)
+            {
+                Util.out("");
+                Util.out(String.format("При множителе %.4f", final_multiplier_t));
+                show_divergence(p1937, p1939, mt, final_multiplier_t, gender);
 
-            Util.out("");
-            Util.out(String.format("При множителе %.4f", 1.4));
-            show_divergence(p1937, p1939, mt, 1.4, gender);
+                Util.out("");
+                Util.out(String.format("При множителе %.4f", 1.4));
+                show_divergence(p1937, p1939, mt, 1.4, gender);
+            }
 
             Util.out("");
             Util.out("=============================================================");
@@ -552,6 +563,13 @@ public class ApplyTable
 
         MatchMortalityTable.match(mt, p, instructions, cbr, cdr, "модиф");
         Util.out(String.format("Для %d года все коэффициенты в возрастах 5-100 увеличены на %.4f", year, instruction.scale));
+
+        if (ShowMatchedTable)
+        {
+            String xtitle = String.format("%d коэф. %.2f", year, instruction.scale);
+            CombinedMortalityTable xmt = PatchMortalityTable.patch(mt, instructions, xtitle);
+            display(xmt, xtitle);
+        }
     }
 
     /* ============================================================================================================================== */
@@ -689,7 +707,31 @@ public class ApplyTable
         double v1937 = p1937.sumAges(Locality.TOTAL, gender, floorAge, Population.MAX_AGE);
         double v1939 = p1939_down.sumAges(Locality.TOTAL, gender, floorAge, Population.MAX_AGE);
         double deaths = v1937 - v1939;
-        
+
         Util.out(String.format("%s %d %.1f", gender.name(), floorAge, deaths / 1000));
+    }
+
+    /* ========================================================================================================================= */
+
+    private void display(CombinedMortalityTable mt, String title) throws Exception
+    {
+        for (Locality locality : Locality.AllLocalities)
+            display(mt, locality, title);
+
+        Util.noop();
+    }
+
+    private void display(CombinedMortalityTable mt, Locality locality, String title) throws Exception
+    {
+        double[] b = mt.getSingleTable(locality, Gender.BOTH).qx();
+        double[] f = mt.getSingleTable(locality, Gender.FEMALE).qx();
+        double[] m = mt.getSingleTable(locality, Gender.MALE).qx();
+
+        ChartXYSPlineBasic chart = new ChartXYSPlineBasic("Смертность (qx) для " + title + " " + locality.name());
+        chart.addSeries("BOTH", b);
+        chart.addSeries("MALE", m);
+        chart.addSeries("FEMALE", f);
+        chart.defaultShapesVisible(false);
+        chart.display();
     }
 }
