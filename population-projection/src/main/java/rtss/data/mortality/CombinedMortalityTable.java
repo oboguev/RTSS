@@ -7,6 +7,7 @@ import java.util.Map;
 import rtss.data.selectors.Gender;
 import rtss.data.selectors.Locality;
 import rtss.util.FastUUID;
+import rtss.util.plot.ChartXYSPlineBasic;
 
 /*
  * Таблица смертности для трёх видов местности (URBAN, RURAL и TOTAL).
@@ -407,5 +408,83 @@ public class CombinedMortalityTable
     {
         for (SingleMortalityTable smt : m.values())
             smt.clear_daily_lx();
+    }
+
+    /*****************************************************************************************************/
+
+    public void display(String title) throws Exception
+    {
+        display(title, Locality.AllLocalities, Gender.ThreeGenders);
+    }
+    
+    public void display(String title, Gender[] genders) throws Exception
+    {
+        display(title, Locality.AllLocalities, genders);
+    }
+
+    public void display(String title, Gender gender) throws Exception
+    {
+        display(title, Locality.AllLocalities, gender);
+    }
+
+    public void display(String title, Locality[] localities) throws Exception
+    {
+        display(title, localities, Gender.ThreeGenders);
+    }
+    
+    public void display(String title, Locality[] localities, Gender gender) throws Exception
+    {
+        Gender[] genders = {gender};
+        display(title, localities, genders);
+    }
+    
+    public void display(String title, Locality[] localities, Gender[] genders) throws Exception
+    {
+        for (Locality locality : localities)
+            display(title, locality, genders);
+    }
+
+    public void display(String title, Locality locality, Gender[] genders) throws Exception
+    {
+        ChartXYSPlineBasic chart = new ChartXYSPlineBasic(title + " " + locality.name());
+        int count = 0;
+        
+        if (contains(genders, Gender.BOTH))
+        {
+            double[] b = getSingleTable(locality, Gender.BOTH).qx();
+            chart.addSeries("BOTH", b);
+            count++;
+        }
+
+        if (contains(genders, Gender.MALE))
+        {
+            double[] m = getSingleTable(locality, Gender.MALE).qx();
+            chart.addSeries("MALE", m);
+            count++;
+        }
+        
+        if (contains(genders, Gender.FEMALE))
+        {
+            double[] f = getSingleTable(locality, Gender.FEMALE).qx();
+            chart.addSeries("FEMALE", f);
+            count++;
+        }
+        
+        if (count != 0)
+        {
+            chart.defaultShapesVisible(false);
+            chart.display();
+        }
+    }
+    
+    private boolean contains(Gender[] genders, Gender gender)
+    {
+        for (Gender g : genders)
+        {
+            if (g == gender)
+                return true;
+        }
+
+        return false;
     }
 }

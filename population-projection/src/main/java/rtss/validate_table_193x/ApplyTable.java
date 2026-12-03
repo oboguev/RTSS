@@ -25,7 +25,6 @@ import rtss.data.selectors.Locality;
 import rtss.forward_1926_193x.Adjust_1937;
 import rtss.forward_1926_193x.Adjust_1939;
 import rtss.util.Util;
-import rtss.util.plot.ChartXYSPlineBasic;
 import rtss.util.plot.PopulationChart;
 
 /*
@@ -56,6 +55,8 @@ public class ApplyTable
     private static final int FloorAgeBase = 0;
     private static final int FloorAgeLow = 3;
     private static final int FloorAgeHigh = 20;
+    
+    private static final int BoostStartAge = 3;
 
     private static final boolean ShowPopulationSliceComparison = true;
     private static final boolean ShowDivergence = false;
@@ -510,7 +511,7 @@ public class ApplyTable
     private void for_adh_population(CombinedMortalityTable mt) throws Exception
     {
         Util.out("");
-        Util.out("На сколько требуется увеличить коэффициенты смертности таблицы в возрастах 5-100, чтобы сумма смертей совпала с реконструкцией АДХ?");
+        Util.out(String.format("На сколько требуется увеличить коэффициенты смертности таблицы в возрастах %d-100, чтобы сумма смертей совпала с реконструкцией АДХ?", BoostStartAge));
 
         /* значения по АДХ-СССР стр. 120, 135 */
         for_adh_population(mt, 1934, 30.4, 21.7, 204);
@@ -550,25 +551,25 @@ public class ApplyTable
         instruction = new PatchInstruction(PatchOpcode.Multiply, 0, 0, imr / qx[0]);
         instructions.add(instruction);
 
-        instruction = new PatchInstruction(PatchOpcode.MultiplyWithDecay, 1, 5, imr / qx[0], 1.0);
+        instruction = new PatchInstruction(PatchOpcode.MultiplyWithDecay, 1, BoostStartAge, imr / qx[0], 1.0);
         instructions.add(instruction);
 
         /*
          * Рабочий дескриптор для MatchMortalityTable.match.
-         * Равномерно повысить коэффициенты смертности в возрастах 5-100 так, чтобы в населении @p 
+         * Равномерно повысить коэффициенты смертности в возрастах BoostStartAge-100 так, чтобы в населении @p 
          * при рождаемости @cbr достигалась смертность @cdr.
          */
-        instruction = new PatchInstruction(PatchOpcode.Multiply, 5, Population.MAX_AGE, 1.0);
+        instruction = new PatchInstruction(PatchOpcode.Multiply, BoostStartAge, Population.MAX_AGE, 1.0);
         instructions.add(instruction);
 
         MatchMortalityTable.match(mt, p, instructions, cbr, cdr, "модиф");
-        Util.out(String.format("Для %d года все коэффициенты в возрастах 5-100 увеличены на %.4f", year, instruction.scale));
+        Util.out(String.format("Для %d года все коэффициенты в возрастах %d-100 увеличены на %.4f", year, BoostStartAge, instruction.scale));
 
         if (ShowMatchedTable)
         {
             String xtitle = String.format("%d коэф. %.2f", year, instruction.scale);
             CombinedMortalityTable xmt = PatchMortalityTable.patch(mt, instructions, xtitle);
-            display(xmt, xtitle);
+            xmt.display("Смертность (qx) для " + xtitle);
         }
     }
 
@@ -709,29 +710,5 @@ public class ApplyTable
         double deaths = v1937 - v1939;
 
         Util.out(String.format("%s %d %.1f", gender.name(), floorAge, deaths / 1000));
-    }
-
-    /* ========================================================================================================================= */
-
-    private void display(CombinedMortalityTable mt, String title) throws Exception
-    {
-        for (Locality locality : Locality.AllLocalities)
-            display(mt, locality, title);
-
-        Util.noop();
-    }
-
-    private void display(CombinedMortalityTable mt, Locality locality, String title) throws Exception
-    {
-        double[] b = mt.getSingleTable(locality, Gender.BOTH).qx();
-        double[] f = mt.getSingleTable(locality, Gender.FEMALE).qx();
-        double[] m = mt.getSingleTable(locality, Gender.MALE).qx();
-
-        ChartXYSPlineBasic chart = new ChartXYSPlineBasic("Смертность (qx) для " + title + " " + locality.name());
-        chart.addSeries("BOTH", b);
-        chart.addSeries("MALE", m);
-        chart.addSeries("FEMALE", f);
-        chart.defaultShapesVisible(false);
-        chart.display();
     }
 }
