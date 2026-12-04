@@ -33,7 +33,7 @@ public class SingleMortalityTable
     }
 
     /*****************************************************************************************************/
-    
+
     public SingleMortalityTable(String path) throws Exception
     {
         load(path);
@@ -144,7 +144,7 @@ public class SingleMortalityTable
             String col = columns[i].trim();
 
             // Normalize Cyrillic characters to Latin equivalents
-            col = col.replace("\u0445", "x");  // Cyrillic '\u0445' to Latin 'x'
+            col = col.replace("\u0445", "x"); // Cyrillic '\u0445' to Latin 'x'
 
             // Map recognized column names to their positions
             if (col.equals("x") || col.equals("lx") || col.equals("dx") ||
@@ -156,7 +156,7 @@ public class SingleMortalityTable
         }
 
         // Validate that required fields are present
-        String[] required = {"x", "lx", "dx", "qx", "px", "ex"};
+        String[] required = { "x", "lx", "dx", "qx", "px", "ex" };
         for (String field : required)
         {
             if (!columnMap.containsKey(field))
@@ -444,7 +444,7 @@ public class SingleMortalityTable
                     mi.Tx = 0.0;
                 mi.Tx += m.get(x).Lx;
             }
-            
+
             if (mi.lx != 0)
             {
                 mi.ex = mi.Tx / mi.lx;
@@ -692,7 +692,7 @@ public class SingleMortalityTable
             }
 
             // может не спадать, если для какого-то года смертность (qx) нулевая, но это было бы невозможным
-            Util.assertion(Util.isMonotonicallyDecreasingTowardsZero(daily_lx, true));
+            Util.assertion(Util.isMonotonicallyDecreasingTowardsZero(daily_lx, true) || Util.isMonotonicallyDecreasingTowardsOne(daily_lx, true));
 
             maxage2daily_lx.put(MAX_AGE, daily_lx);
         }

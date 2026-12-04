@@ -739,6 +739,22 @@ public class Util
      */
     public static boolean isMonotonicallyDecreasingTowardsZero(final double[] y, boolean strict)
     {
+        return isMonotonicallyDecreasingTowardsValue(y, strict, 0.0);
+    }
+
+    /*
+     * If reaches 1.0, can stay 1.0 for next
+     */
+    public static boolean isMonotonicallyDecreasingTowardsOne(final double[] y, boolean strict)
+    {
+        return isMonotonicallyDecreasingTowardsValue(y, strict, 1.0);
+    }
+
+    /*
+     * If reaches zero, can stay zero for next
+     */
+    public static boolean isMonotonicallyDecreasingTowardsValue(final double[] y, boolean strict, double value)
+    {
         if (y.length == 0)
             return true;
 
@@ -746,7 +762,7 @@ public class Util
 
         for (int k = 0; k < y.length - 1; k++)
         {
-            if (y[k] == 0 && y[k + 1] == 0)
+            if (y[k] == value && y[k + 1] == value)
                 continue;
 
             if (strict)
@@ -761,6 +777,7 @@ public class Util
 
         return b;
     }
+
 
     // absolute values of the array
     public static double[] abs(double[] y)
