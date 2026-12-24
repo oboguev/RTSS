@@ -125,7 +125,7 @@
     <header>
       <h1>Ошибки в таблицах и расчётах В. Зайцева</h1>
       <p class="bibliography">В. Зайцев. «Влияние колебаний урожаев на естественное движение населения» // <cite>Влияние неурожаев на народное хозяйство России</cite>. Ч. 2. Под общей редакцией В. Г. Громана. Москва, 1927. <a href="https://istmat.org/node/21583">Издание</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf">Печатный скан</a></p>
-      <p class="intro">Индекс смертности у Зайцева равен процентному отклонению наблюдённого коэффициента смертности от вычисленного. Коэффициенты и их разность даны в промилле, а индекс дан в процентах. Номера страниц приведены по печатному изданию.</p>
+      <p class="intro">В общероссийском ряду индекс смертности у Зайцева равен процентному отклонению наблюдённого коэффициента смертности от вычисленного. Коэффициенты и их разность даны в промилле, а индекс дан в процентах. В возрастных рядах приложений 6 и 7 индекс показывает процентное отклонение числа умерших от расчётного числа для той же возрастной группы и года. Номера страниц приведены по печатным изданиям.</p>
       <nav aria-label="Оглавление">
         <ul>
           <li><a href="#mortality">Индексы смертности</a></li>
@@ -133,6 +133,7 @@
           <li><a href="#harvest">Урожайность и тренды</a></li>
           <li><a href="#regression">Формулы регрессии</a></li>
           <li><a href="#samara">Самарская губерния</a></li>
+          <li><a href="#volyn">Волынская губерния</a></li>
           <li><a href="#other">Другие таблицы</a></li>
         </ul>
       </nav>
@@ -351,8 +352,23 @@
             </tbody>
           </table>
         </div>
-        <p>Два последних возрастных столбца в приложении 6 подписаны «20–50 л.» и «свыше 50 л.». В табл. 15 совпадающие числовые значения отнесены к группам 20–55 и 55 лет и старше. Сверка обнаруживает расхождение в подписях. Фактическую возрастную границу можно установить по исходным ведомостям.</p>
         <p class="source"><a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=33">С. 33, табл. 15</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=53">С. 53, ряд урожайности</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=58">С. 58, приложение 6</a></p>
+
+        <h3 id="samara-age-boundary">Возрастная граница в приложении 6</h3>
+        <p>Два последних возрастных столбца в приложении 6 подписаны «20–50 л.» и «свыше 50 л.». В табл. 15 совпадающие числовые значения отнесены к группам с границей 55 лет. Числа умерших в Самарской губернии за 1892 год по ЦСК подтверждают подписи <strong>«20–55 л.»</strong> и <strong>«свыше 55 л.»</strong>.</p>
+        <div class="table-scroll" role="region" aria-label="Сверка возрастной границы по числам умерших за 1892 год" tabindex="0">
+          <table>
+            <caption>Самарская губерния, 1892 год, оба пола</caption>
+            <thead><tr><th scope="col">Возраст</th><th scope="col" class="num">Умерло по ЦСК, чел.</th><th scope="col" class="num">Умерло в табл. 13, тыс.</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">20–50 лет</th><td class="num">30&#8239;497</td><td class="num">—</td></tr>
+              <tr><th scope="row">50–55 лет</th><td class="num">4&#8239;211</td><td class="num">—</td></tr>
+              <tr><th scope="row">20–55 лет</th><td class="num"><strong>34&#8239;708</strong></td><td class="num">34,7</td></tr>
+              <tr><th scope="row">Свыше 55 лет</th><td class="num"><strong>23&#8239;363</strong></td><td class="num">23,4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source"><a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=31">Зайцев, с. 31, табл. 13</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=33">С. 33, табл. 15</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=58">С. 58, приложение 6</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201892%20-%20OCR.pdf#page=97">ЦСК, 1892, табл. 3, с. 148–149</a></p>
         <details>
           <summary>Начало приложения 6</summary>
           <figure>
@@ -361,9 +377,44 @@
           </figure>
         </details>
 
+        <h3 id="samara-1883">Знак индекса за 1883 год в приложении 6</h3>
+        <p>В предпоследнем столбце, для возраста 20–55 лет, напечатано <strong>−14,0%</strong>. В 1883 году в этой группе по ЦСК умерли <strong>14&#8239;073 человека</strong> при норме около 12&#8239;334, восстановленной по соседним годам. Поправка знака даёт <strong>+14,0%</strong>.</p>
+        <div class="table-scroll" role="region" aria-label="Сверка самарского индекса за 1883 год по данным ЦСК" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Год</th><th scope="col" class="num">Умерло по ЦСК</th><th scope="col" class="num">Индекс в приложении 6</th><th scope="col" class="num">Число по тренду</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1882</th><td class="num">12&#8239;583</td><td class="num">+3,0%</td><td class="num">12&#8239;216,5</td></tr>
+              <tr><th scope="row">1883</th><td class="num">14&#8239;073</td><td class="num">−14,0%</td><td class="num">12&#8239;333,6</td></tr>
+              <tr><th scope="row">1884</th><td class="num">12&#8239;264</td><td class="num">−1,5%</td><td class="num">12&#8239;450,8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Нормы соседних лет получены делением фактического числа умерших на <span class="formula">1 + <i>I</i>/100</span>, где <i>I</i> — опубликованный индекс. Середина между двумя нормами даёт значение тренда за 1883 год. По восстановленной норме отклонение составляет <span class="formula">100 × (14&#8239;073/12&#8239;333,6 − 1) ≈ +14,1%</span>. Точность этой оценки ограничена округлением исходных индексов.</p>
+        <p>После исправления знака среднее по 11 годам после средних общероссийских урожаев составляет <strong>−9,09%</strong>, как в табл. 12. По пяти годам после сильных неурожаев без пары 1891 → 1892 среднее равно −7,08%, а разность составляет <strong>+2,01 п. п.</strong></p>
+        <p class="source"><a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=30">Зайцев, с. 30, табл. 12</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=58">С. 58, приложение 6</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201882%20%28copy%203%29%20-%20OCR.pdf#page=501">ЦСК, 1882, табл. 22, с. 383</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201883%20-%20OCR.pdf#page=227">ЦСК, 1883, табл. 22, с. 389</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201884%20-%20OCR.pdf#page=101">ЦСК, 1884, табл. 3, с. 148–149</a></p>
+
         <h3>Разности индексов после местного урожая</h3>
         <p>В табл. 19 для возраста до 1 года разность индексов после хорошего и среднего урожая равна <strong>+0,5</strong> п. п. (1,9 − 1,4), в печати +0,3. Для возраста 20–55 лет она равна <strong>+3,2</strong> п. п. (−3,6 − (−6,8)), в печати +3,4.</p>
         <p class="source"><a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=36">С. 36, табл. 19</a></p>
+      </section>
+
+      <section id="volyn" aria-labelledby="volyn-heading">
+        <h2 id="volyn-heading">Волынская губерния</h2>
+        <h3 id="volyn-1883">Знак индекса за 1883 год в приложении 7</h3>
+        <p>Перед числом 13,9 в столбце «свыше 55 л.» знак на скане плохо различим. В электронной расшифровке стоит минус. Сверка с ЦСК подтверждает чтение <strong>+13,9%</strong>. В 1883 году в губернии умерло 12&#8239;250 человек в возрасте 55–80 лет и 874 в возрасте 80 лет и старше, всего <strong>13&#8239;124 человека</strong>.</p>
+        <div class="table-scroll" role="region" aria-label="Сверка волынского индекса за 1883 год по данным ЦСК" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Год</th><th scope="col" class="num">Умерло по ЦСК</th><th scope="col" class="num">Индекс в приложении 7</th><th scope="col" class="num">Число по тренду</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1883</th><td class="num">13&#8239;124</td><td class="num">+13,9% по сверке</td><td class="num">11&#8239;509,4</td></tr>
+              <tr><th scope="row">1884</th><td class="num">11&#8239;386</td><td class="num">−2,6%</td><td class="num">11&#8239;689,9</td></tr>
+              <tr><th scope="row">1892</th><td class="num">13&#8239;436</td><td class="num">+2,3%</td><td class="num">13&#8239;133,9</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Для восстановления линейного тренда использованы 1884 и 1892 годы, где знаки индексов читаются отчётливо. Продление прямой на один год назад от 1884 года даёт норму около 11&#8239;509 умерших и отклонение <span class="formula">100 × (13&#8239;124/11&#8239;509,4 − 1) ≈ +14,0%</span>. Округлённые исходные индексы позволяют установить знак. Для сравнения групп урожаев сохранена опубликованная величина 13,9% со знаком плюс.</p>
+        <p>Для возраста старше 55 лет среднее по 11 годам после средних общероссийских урожаев равно <strong>−0,86%</strong>. Среднее после сильных неурожаев равно <strong>−1,72%</strong> по пяти годам смертности — 1886, 1890, 1898, 1902 и 1907. Пара 1891 → 1892 исключена из этого среднего. Разность, рассчитанная до округления средних, составляет <strong>−0,86 п. п.</strong> С округлённым контрольным средним −0,9% из табл. 31 получается −0,82 п. п.</p>
+        <p class="source"><a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=47">Зайцев, с. 47, табл. 31</a> · <a href="https://istmat.org/files/uploads/21583/vliyanie_neurozhaev_chast_2.pdf#page=59">С. 59, приложение 7</a> · <a href="https://istmat.org/node/21609">Электронная расшифровка</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201883%20-%20RAW.pdf#page=220">ЦСК, 1883, табл. 22, с. 375</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201884%20-%20OCR.pdf#page=93">ЦСК, 1884, табл. 3, с. 132–133</a> · <a href="https://archive.org/download/csk_dvizhenie_naseleniia/Движение%20населения%20в%20Европейской%20России%201892%20-%20OCR.pdf#page=89">ЦСК, 1892, табл. 3, с. 132–133</a></p>
       </section>
 
       <section id="other" aria-labelledby="other-heading">
